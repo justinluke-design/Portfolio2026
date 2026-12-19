@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="../reveal.js"></script>
+    <script src="../warp.js" defer></script>   <!-- scroll warp -->
+    <script src="../hud.js" defer></script>
+    <script src="../cursor.js" defer></script>
+  <script src="../sound.js" defer></script>   <!-- sound switch for the video -->
+  <script src="../menu.js" defer></script>   <!-- mobile burger menu -->   <!-- custom cursor -->    <!-- HUD -->
+    <script src="../lightbox.js" defer></script>   <!-- click an image to view it bigger -->
+  <title>Touch Echo — Justin Luke</title>
+  <link rel="stylesheet" href="../style.css">
+ <link rel="stylesheet" href="https://use.typekit.net/ffi3mwb.css">
+    <link rel="stylesheet" href="https://use.typekit.net/lpo3bxz.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">   <!-- IBM Plex Mono (site font) -->
+</head>
+<body class="project-page">
+
+  <nav class="nav">
+    <a class="nav__brand" href="../index.html#home" aria-label="Justin Luke, home"><span>Justin</span><span>Luke</span></a>
+    <a class="nav__link" href="../index.html#work">Work</a>
+    <a class="nav__link" href="../index.html#about">About</a>
+    <a class="nav__link" href="../index.html#contact">Contact</a>
+  </nav>
+
+  <main class="project">
+
+    <div class="project__hero">
+      <img src="../images/touch-echo/TouchEcho.png" alt="Touch Echo interface">
+    </div>
+
+    <section class="project__intro" id="overview">
+      <h1 class="project__title">Touch Echo</h1>
+
+      <p class="project__tag">[About the project]</p>
+
+      <div class="project__story">
+        <p class="project__lead">
+        The final project showcases the art of audiovisualization,
+        pushing conceptual interaction through generative art and sound design.
+      </p>
+        <p class="project__text">
+        This project explores creative ways to bridge the gap between physical and digital data.
+        The goal is to create a link between physical gestures and audio-visual feedback.
+        Using MediaPipe and TouchDesigner, hand gestures are translated into data that is then
+        used as metrics that control sound, that sound is then used to control visual interaction.
+      </p>
+      </div>
+
+      <dl class="project__meta">
+        <div><dt>Categories</dt><dd>Interaction, Experience</dd></div>
+        <div><dt>Role</dt><dd>Interaction Design Student</dd></div>
+        <div><dt>Project</dt><dd>Touch Echo — Synthesizer Concept</dd></div>
+        <div><dt>Services</dt><dd>Generative Design, Interaction Development, UX/UI Design</dd></div>
+        <div><dt>Tools</dt><dd>MediaPipe, TouchDesigner</dd></div>
+        <div><dt>Institution</dt><dd>Sheridan College, Oakville, ON</dd></div>
+        <div><dt>Year</dt><dd>2026</dd></div>
+      </dl>
+    </section>
+
+    <!-- Vimeo video: no border, autoplays muted and loops. Change the number after /video/ to swap it.
+         Size and shape: --video-width / --video-ratio in style.css -->
+    <section class="k-sec k-video">
+      <div class="k-video__wrap">
+        <button class="k-sound" type="button" aria-pressed="false" aria-label="Turn video sound on">
+          <span class="k-sound__label">sound</span>
+          <svg class="k-sound__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="k-sound__waves" d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="k-sound__mute" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>
+        </button>
+        <div class="k-video__frame">
+        <iframe src="https://player.vimeo.com/video/1192712322?autoplay=1&amp;loop=1&amp;muted=1&amp;autopause=0&amp;controls=0&amp;title=0&amp;byline=0&amp;portrait=0&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture" title="Touch Echo, synthesizer UI concept" loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Kestrel-style layout. Every image is 3:4, 4:3 or 1:1 (set per module in style.css, search "KESTREL-STYLE") =====
+         Modules: k-split (3:4 image + text), k-pair (two 4:3), k-row4 / k-row3 (3:4 rows), k-nums (steps) -->
+
+    <!-- ===== Added from the Touch Echo project document. Design statement, Process, Research, Build ===== -->
+    <section class="k-sec k-split" id="statement">
+      <div class="k-media"><figure class="project__tile k-img"><a href="../images/touch-echo/te-01-final-ui.jpg"><img src="../images/touch-echo/te-01-final-ui.jpg" alt="Final Touch Echo interface: a green HUD with a particle visual, parameter readings and instructions" loading="lazy"></a></figure></div>
+      <div class="k-copy">
+        <h2 class="k-h2">Design statement</h2>
+        <p class="project__text">Touch Echo uses TouchDesigner to bridge physical and digital data. Hand gestures become usable metrics that control and shape audio.</p>
+        <p class="project__text">The focus was audio-visualization and a futuristic interface. Along the way I learned how tracking works, how gestures can be read as input, and what these tools make possible.</p>
+      </div>
+    </section>
+
+    <!-- PROCESS. Technical, then Research, then Final Design (edit the three steps here) -->
+    <section class="k-sec" id="process">
+      <h2 class="k-h2">Process</h2>
+    </section>
+    <section class="k-sec k-nums">
+      <div class="k-num-item"><p class="k-num">01</p><div><h3 class="k-h3">Technical</h3><p class="project__text">I wanted gesture control through MediaPipe. I knew TouchDesigner but not the framework, so I solved the technical side first and decided how to use it afterwards.</p></div></div>
+      <div class="k-num-item"><p class="k-num">02</p><div><h3 class="k-h3">Research</h3><p class="project__text">I studied what MediaPipe can do inside TouchDesigner, and how audio is created and shaped in music production.</p></div></div>
+      <div class="k-num-item"><p class="k-num">03</p><div><h3 class="k-h3">Final design</h3><p class="project__text">A gesture-based audio creator built on TouchDesigner's audio oscillator and the MediaPipe plugin.</p></div></div>
+    </section>
+
+    <section class="k-sec k-split k-split--reverse">
+      <div class="k-media"><figure class="project__tile k-img"><a href="../images/touch-echo/te-07-serum.jpg"><img src="../images/touch-echo/te-07-serum.jpg" alt="Serum synthesizer interface used as reference" loading="lazy"></a></figure></div>
+      <div class="k-copy">
+        <h2 class="k-h2">Research</h2>
+        <p class="project__text">I followed tutorials and the documentation from Google and the plugin creators, Torin Blankensmith and Dom Scott. The plugin is a couple of years old, stable and well supported.</p>
+        <p class="project__text">Music-producer friends mostly use Ableton, which TouchDesigner can connect to. It takes time to learn and needs plugins I had no experience with, so I used the built-in oscillator instead.</p>
+      </div>
+    </section>
+
+    <section class="k-sec k-pair k-pair--16x9">
+      <figure class="project__tile k-img"><a href="../images/touch-echo/te-06-landmarks.jpg"><img src="../images/touch-echo/te-06-landmarks.jpg" alt="MediaPipe hand landmark index diagram" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/te-12-touchdesigner.jpg"><img src="../images/touch-echo/te-12-touchdesigner.jpg" alt="TouchDesigner network with the webcam feed" loading="lazy"></a></figure>
+    </section>
+
+    <section class="k-sec k-split">
+      <div class="k-media"><figure class="project__tile k-img"><a href="../images/touch-echo/te-05-ui-sketch.jpg"><img src="../images/touch-echo/te-05-ui-sketch.jpg" alt="Hand-drawn sketch of the interface layout" loading="lazy"></a></figure></div>
+      <div class="k-copy">
+        <h2 class="k-h2">Building it</h2>
+        <p class="project__text"><strong>MediaPipe.</strong> The plugin looks simple but is far from drag and drop. It detects gestures and faces and converts values to screen space, so the data needed a lot of calibration before it was usable.</p>
+        <p class="project__text"><strong>TouchDesigner.</strong> This took the longest. Gesture data drives an audio oscillator, so sound is created and shaped like a software synth. The look draws on the original Xbox interface and The Matrix, aiming for software an alien would use to make music.</p>
+      </div>
+    </section>
+
+    <section class="k-sec k-row3">
+      <figure class="project__tile k-img"><a href="../images/touch-echo/te-08-nodes-audio.jpg"><img src="../images/touch-echo/te-08-nodes-audio.jpg" alt="TouchDesigner audio oscillator network" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/te-09-nodes-face.jpg"><img src="../images/touch-echo/te-09-nodes-face.jpg" alt="Face tracking nodes in TouchDesigner" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/te-10-nodes-mesh.jpg"><img src="../images/touch-echo/te-10-nodes-mesh.jpg" alt="Wireframe mesh node network" loading="lazy"></a></figure>
+    </section>
+
+    <section class="k-sec k-pair k-pair--16x9">
+      <figure class="project__tile k-img"><a href="../images/touch-echo/te-02-installation.jpg"><img src="../images/touch-echo/te-02-installation.jpg" alt="Touch Echo projected in the studio" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/te-03-build-hands.jpg"><img src="../images/touch-echo/te-03-build-hands.jpg" alt="Testing hand tracking in TouchDesigner" loading="lazy"></a></figure>
+    </section>
+
+    <!-- image left, heading + text right -->
+    <section class="k-sec k-split" id="gallery">
+      <div class="k-media"><figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-02.jpg"><img src="../images/touch-echo/1.jpeg" alt="" loading="lazy"></a></figure></div>
+      <div class="k-copy">
+        <h2 class="k-h2">From hand gestures to sound</h2>
+        <p class="project__text">The process involved researching both MediaPipe as a motion-tracking tool and TouchDesigner’s interactive audiovisual capabilities. Through online documentation and consultation with musicians and sound designers, the relationship between hand gestures and responsive audio-visual feedback was explored and refined.</p>
+        <p class="project__text">Once gesture data from MediaPipe was accurately captured and interpreted, it was used to control and manipulate sound in real time. The resulting audio data was then repurposed to generate visual compositions, creating a system in which sound directly informed the generative visual output.</p>
+      </div>
+    </section>
+
+    <section class="k-sec k-row4">
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-03.jpg"><img src="../images/touch-echo/2.jpeg" alt="" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-04.jpg"><img src="../images/touch-echo/3.jpeg" alt="" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-06.jpg"><img src="../images/touch-echo/5.jpeg" alt="" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-07.jpg"><img src="../images/touch-echo/6.jpeg" alt="" loading="lazy"></a></figure>
+    </section>
+
+    <!-- numbered steps (taken from your intro text; edit freely) -->
+    <section class="k-sec k-nums">
+      <div class="k-num-item"><p class="k-num">01</p><div><h3 class="k-h3">Track</h3><p class="project__text">MediaPipe turns hand gestures into data.</p></div></div>
+      <div class="k-num-item"><p class="k-num">02</p><div><h3 class="k-h3">Sound</h3><p class="project__text">That data becomes metrics that control sound.</p></div></div>
+      <div class="k-num-item"><p class="k-num">03</p><div><h3 class="k-h3">Visual</h3><p class="project__text">The sound then drives the generative visuals.</p></div></div>
+    </section>
+
+    <!-- text left, image right -->
+    <section class="k-sec k-split k-split--reverse">
+      <div class="k-media"><figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-05.jpg"><img src="../images/touch-echo/4.jpeg" alt="" loading="lazy"></a></figure></div>
+      <div class="k-copy">
+        <h2 class="k-h2">Built in TouchDesigner</h2>
+        <p class="project__text">TouchDesigner programming and design for the Sheridan College Interaction Design Program.</p>
+      </div>
+    </section>
+
+    <section class="k-sec k-row3">
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-08.jpg"><img src="../images/touch-echo/7.jpeg" alt="" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-09.jpg"><img src="../images/touch-echo/8.jpeg" alt="" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-10.jpg"><img src="../images/touch-echo/9.jpeg" alt="" loading="lazy"></a></figure>
+    </section>
+
+    <section class="k-sec k-row3">
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-11.jpg"><img src="../images/touch-echo/10.jpeg" alt="" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-12.jpg"><img src="../images/touch-echo/11.jpeg" alt="" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-13.jpg"><img src="../images/touch-echo/12.jpeg" alt="" loading="lazy"></a></figure>
+    </section>
+
+    <!-- landscape images: two per row, 4:3 (click an image to see it uncropped) -->
+    <section class="k-sec k-pair">
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-17.png"><img src="../images/touch-echo/16.jpeg" alt="" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-16.jpg"><img src="../images/touch-echo/15.jpeg" alt="" loading="lazy"></a></figure>
+    </section>
+
+    <section class="k-sec k-pair">
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-15.jpg"><img src="../images/touch-echo/14.jpeg" alt="" loading="lazy"></a></figure>
+      <figure class="project__tile k-img"><a href="../images/touch-echo/touch-echo-14.jpg"><img src="../images/touch-echo/13.jpeg" alt="" loading="lazy"></a></figure>
+    </section>
+
+    <!-- Reflection, link and sources (from the project document) -->
+    <section class="k-sec k-split" id="reflection">
+      <div class="k-media"><figure class="project__tile k-img"><a href="../images/touch-echo/te-11-visual.jpg"><img src="../images/touch-echo/te-11-visual.jpg" alt="Final particle visual with the webcam feed" loading="lazy"></a></figure></div>
+      <div class="k-copy">
+        <h2 class="k-h2">Reflection</h2>
+        <p class="project__text"><strong>What I would change.</strong> A larger webcam area, clearer symbol-based instructions, and visuals tracked to the hands instead of standing alone.</p>
+        <p class="project__text"><strong>Next steps.</strong> Make the visuals match the sound rather than react arbitrarily, test with more people and abilities, and connect Ableton for music that sounds good, not just a tone.</p>
+        <p class="project__text">I hope to see this kind of gesture tracking used in practical and inclusive design. Research already exists on MediaPipe for sign language and medical use.</p>
+        <p class="k-cta"><a class="button--inline" href="https://marti135.phoenix.sheridanc.on.ca/MM&amp;B%20Module%203%20-%20Justin%20Martin/" target="_blank" rel="noopener">View the project site <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </section>
+
+    <section class="k-sec k-sources">
+      <h2 class="k-h3">Sources</h2>
+      <ul class="k-sources__list">
+        <li>Anithadevi et al. (2025). MediaPipe-LSTM sign language recognition.</li>
+        <li>Google. Hand landmarks detection guide, MediaPipe.</li>
+        <li>Goswami (2026). Towards Data Science.</li>
+        <li>Hahn. LANDR, on Xfer Serum.</li>
+        <li>Native Instruments. Massive X and Reaktor 6.</li>
+        <li>Blankensmith, T. MediaPipe TouchDesigner Masterclass, Parts 1 to 3.</li>
+        <li>Tschepe, M. (Elekktronaut). Audio Analysis Deck, Tutorial 33.</li>
+        <li>The Interactive and Immersive HQ. Tutorial 196.</li>
+        <li>Newnome Beauton. Digital Plants, Tut_11.</li>
+        <li>Neurotypique. Dithering tutorial. Nobel Tech. Bonnie (Instagram).</li>
+        <li>Wachowski, L. and Wachowski, L. (1999). The Matrix.</li>
+      </ul>
+    </section>
+
+    <!-- Next project button: order is Touch Echo, Signal Drift, Pucker Up, Dayforce, then back to Touch Echo -->
+    <div class="next-project-wrap">
+      <a class="button--inline next-project" href="signal-drift.html">Next project <span aria-hidden="true">→</span></a>
+    </div>
+  </main>
+
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="footer__content-wrapper">
+        <h2 class="footer__title">Get in Touch</h2>
+        <div class="footer__links">
+          <a href="mailto:justin95luke@gmail.com" class="button--inline">Email Me</a>
+          <a href="../index.html#work" class="button--inline">View My Work</a>
+        </div>
+        <nav class="socials-footer" aria-label="Social links">
+          <a href="https://x.com/justinnnluke" target="_blank" rel="noopener" class="socials-footer__link">
+            <svg aria-label="X" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+          </a>
+          <a href="https://instagram.com/justinnn.luke" target="_blank" rel="noopener" class="socials-footer__link">
+            <svg class="icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/justinlukedesign/" alt="LinkedIn" target="_blank" rel="noopener" class="socials-footer__link"
+            aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853
+                 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 
+                 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 
+                 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 
+                 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 
+                 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 
+                 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774
+                  23.2 0 22.222 0h.003z" />
+            </svg>
+          </a>
+        </nav>
+        <p2 class="footer__copyright">© Justin Luke · 2026</p2>
+      </div>
+    </div>
+  </footer>
+
+
+<script>
+  const nav = document.querySelector('.nav');
+  const SCROLL_THRESHOLD = 10;   // px scrolled before the menu goes solid
+  function updateNav() {
+    nav.classList.toggle('is-scrolled', window.scrollY > SCROLL_THRESHOLD);
+  }
+  window.addEventListener('scroll', updateNav, { passive: true });
+  updateNav();
+</script>
+
+</body>
+</html>

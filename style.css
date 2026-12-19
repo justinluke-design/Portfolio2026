@@ -1,0 +1,2461 @@
+@font-face {
+  font-family: Microgramma;
+  src: url(fonts/Microgramma.otf) format(opentype);
+  font-style: normal;
+}
+
+
+/* ==========================================================
+   HUD: edit the variables in this block to restyle everything
+   ========================================================== */
+:root {
+  /* shared look */
+  --font-ibm: "IBM Plex Mono", ui-monospace, monospace;   /* site-wide body / micro font */
+  --font-univers: "univers-next-pro", sans-serif;          /* kept in case you want it back: use var(--font-univers) */
+  --hud-font: var(--font-ibm);   /* try var(--font) for Michroma */
+  --hud-size: 0.7rem;
+  --hud-weight: 300;
+  --hud-letter-spacing: 0.0em;
+  --hud-uppercase: uppercase;             /* or none */
+  --hud-color: rgba(224, 255, 240, 0.4);                   /* text and border */
+  --hud-color-dots: rgba(224, 255, 240, 0.2);  
+  --hud-accent: rgba(108, 183, 143, 0.8);
+  --accent: rgb(114, 206, 157);
+  --hud-bg: rgba(232, 225, 223, 0);
+  --hud-border: 0.1px solid var(--hud-color);
+  --hud-blur: 80px;
+  --hud-blend: normal;                    /* for white text that adapts: set color #fff and blend difference */
+  --hud-z: 5;
+
+  /* positions: distance from screen edges */
+  --hud-inset-x: 4vw; /* this moves the content inward (tagline, clock, socials, nav), not the ruler */
+  --hud-inset-y: 3vw;
+  --hud-ruler-inset-x: 2vw;  /* ruler + scroller distance from the edge */
+
+  /* clock (bottom left) */
+  --clock-radius: 999px;                  /* 0 = square, 999px = pill */
+  --clock-pad: 0.3rem 0.7rem;
+  --clock-gap: 0.75rem;
+  --clock-label-display: inline;          /* none to hide the city label */
+  --clock-label-color: var(--hud-accent);
+
+  /* socials (bottom right) */
+  --social-size: 1.9vw;
+  --social-radius: 50%;                   /* 0 = square, 8px = rounded square */
+  --social-gap: 8px;
+  --social-hover-bg: var(--hud-accent);
+  --social-hover-color: #E0FFF0;
+
+  /* scroller (right middle) */
+  --scroll-height: 13vw;
+  --scroll-top: 50%;                      /* vertical position */
+  --scroll-track-width: 1px;
+  --scroll-track-color: rgba(224, 255, 240, 0.2);
+  --scroll-fill-color: var(--hud-accent);
+  --scroll-dot-size: 9px;
+  --scroll-dot-radius: 50%;               /* 0 = square, 2px = soft square */
+  --scroll-dot-bg: transparent;
+  --scroll-dot-border: 1px solid var(--hud-color-dots);
+  --scroll-dot-active-bg: var(--hud-accent);
+  --scroll-dot-active-scale: 1.2;
+  --scroll-label-idle-opacity: 0;         /* 1 = always show labels */
+
+  /* Three.js star field (main.js reads these values) */
+  --star-opacity: 0.7;
+  --star-size-min: 1.3px;
+  --star-size-max: 3.6px;
+  --star-blur-min: 0.1;
+  --star-blur-max: 7.9;
+  --star-blur-strength: 0.45;
+  --star-count: 5000;                            /* how many stars to draw */
+  --star-drift-speed: 0.6;                        /* how fast the stars drift */
+
+    /* ruler */
+  --ruler-width: 10px;
+  --ruler-opacity: 0.65;
+  --ruler-short-length: 6px;
+  --ruler-long-length: 9px;
+  --ruler-short-step: 10px;
+  --ruler-long-step: 50px;
+  --ruler-fade-top: 18%;
+  --ruler-fade-bottom: 18%;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: var(--hud-z);
+  pointer-events: none;                   /* clicks pass through to your 3D canvas */
+  mix-blend-mode: var(--hud-blend);
+  font-family: var(--hud-font);
+  font-size: var(--hud-size);
+  font-weight: var(--hud-weight);
+  letter-spacing: var(--hud-letter-spacing);
+  text-transform: var(--hud-uppercase);
+  color: var(--hud-color);
+}
+
+/* ---------- shared chip look ---------- */
+.hud__clock,
+.hud__social {
+  background: var(--hud-bg);
+  border: var(--hud-border);
+  -webkit-backdrop-filter: blur(var(--hud-blur));
+  backdrop-filter: blur(var(--hud-blur));
+}
+
+.hud__social--linkedin img {
+  width: 78%;
+  height: 78%;
+  filter: brightness(0) invert(1);
+}
+
+/* ---------- clock ---------- */
+.hud__clock {
+  position: absolute;
+  left: var(--hud-inset-x);
+  bottom: var(--hud-inset-y);
+  display: flex;
+  align-items: center;
+  text-align: center;
+  gap: var(--clock-gap);
+  padding: var(--clock-pad);
+  border-radius: var(--clock-radius);
+}
+.hud__label {
+  display: var(--clock-label-display);
+  color: var(--clock-label-color);
+}
+.hud__time { font-variant-numeric: tabular-nums; }   /* digits don't jiggle */
+
+/* ---------- socials ---------- */
+.hud__socials {
+  position: absolute;
+  right: var(--hud-inset-x);
+  bottom: var(--hud-inset-y);
+  display: flex;
+  gap: var(--social-gap);
+  pointer-events: auto;
+}
+.hud__social {
+  display: grid;
+  place-items: center;
+  width: var(--social-size);
+  height: var(--social-size);
+  border-radius: var(--social-radius);
+  color: var(--hud-color);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.hud__social img {
+  width: 55%;
+  height: 55%;
+  object-fit: contain;
+  opacity: 0.65;
+}
+
+.hud__social:hover img {
+  opacity: 1;
+}
+
+.hud__social:hover {
+  background: var(--social-hover-bg);
+  color: var(--social-hover-color);
+  transform: translateY(-3px);
+}
+
+/* ---------- scroller ---------- */
+.hud__scroller {
+  position: absolute;
+  right: var(--hud-ruler-inset-x);
+  top: var(--scroll-top);
+  transform: translateY(-50%);
+  height: var(--scroll-height);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: auto;
+}
+.hud__track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--scroll-track-width);
+  transform: translateX(-50%);
+  background: var(--scroll-track-color);
+}
+.hud__fill {
+  width: 100%;
+  height: 100%;
+  background: var(--scroll-fill-color);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.hud__dot {
+  position: relative;
+  width: var(--scroll-dot-size);
+  height: var(--scroll-dot-size);
+  background: var(--scroll-dot-bg);
+  border: var(--scroll-dot-border);
+  border-radius: var(--scroll-dot-radius);
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.hud__dot.is-active {
+  background: rgba(108, 183, 143, 0.4);
+  transform: scale(var(--scroll-dot-active-scale));
+}
+.hud__dot-label {
+  position: absolute;
+  right: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  opacity: var(--scroll-label-idle-opacity);
+  transition: opacity 0.2s ease;
+}
+.hud__dot:hover,
+.hud__dot.is-active{
+  opacity: 1;
+}
+
+.hud__frame {
+  position: absolute;
+  inset: 2vw;      /* corner marks */
+}
+
+.hud__corner {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+}
+
+.hud__corner--tl {
+  top: 0;
+  left: 0;
+  border-top: 1px solid var(--hud-color);
+  border-left: 1px solid var(--hud-color);
+}
+
+.hud__corner--tr {
+  top: 0;
+  right: 0;
+  border-top: 1px solid var(--hud-color);
+  border-right: 1px solid var(--hud-color);
+}
+
+.hud__corner--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1px solid var(--hud-color);
+  border-left: 1px solid var(--hud-color);
+}
+
+.hud__corner--br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid var(--hud-color);
+  border-right: 1px solid var(--hud-color);
+}
+
+.hud__ruler {
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  left: calc(var(--hud-ruler-inset-x));
+  width: var(--ruler-width);
+  border-left: 1px solid var(--hud-color);
+  background-image:
+    linear-gradient(to bottom, var(--hud-color) 0 1px, transparent 1px var(--ruler-long-step)),
+    linear-gradient(to bottom, var(--hud-color) 0 1px, transparent 1px var(--ruler-short-step));
+  background-size:
+    var(--ruler-long-length) var(--ruler-long-step),
+    var(--ruler-short-length) var(--ruler-short-step);
+  background-repeat: repeat-y;
+  background-position:
+  left var(--ruler-scroll-offset, 0px),
+  left var(--ruler-scroll-offset, 0px);
+  opacity: var(--ruler-opacity);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--ruler-fade-top),
+    #000 calc(100% - var(--ruler-fade-bottom)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--ruler-fade-top),
+    #000 calc(100% - var(--ruler-fade-bottom)),
+    transparent
+  );
+}
+
+
+
+/* ---------- mobile ---------- */
+@media (max-width: 700px) {
+  :root {
+    --hud-inset-x: 6vw;
+    --hud-inset-y: 7vw;
+    --hud-ruler-inset-x: 2.3vw;
+    --hud-size: 0.8rem;
+    --scroll-height: 160px;
+    --scroller-dot-size: 1px;
+    --clock-label-display: none;
+    --clock-pad: 0.3rem 0.6rem;
+    --social-size: 5vw;
+}
+
+.hud__frame {
+  position: absolute;
+  inset: 3vw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud__social, .hud__dot, .hud__dot-label { transition: none; }
+}
+}
+
+
+/* ==========================================================
+   ALL STYLING LIVES HERE.
+   The :root variables below also control the 3D shape:
+   main.js reads --shape-*, --warp-* and --spin-speed.
+   ========================================================== */
+
+:root {
+  /* Page colours */
+  color-scheme: only light;
+  --bg: #1B1B1B;
+   /* must be transparent, or the hero hides the grid */
+  --text: #b2d6c4;
+  --text-muted: #81928b;
+  --text-subtitle: #E0FFF0;
+  --card-button: rgba(224, 255, 240, 0.4);
+  --placeholder: #cdd9d4;
+
+  /* Background grid */
+  --grid-line: rgba(51, 51, 51, 0.2);
+  --grid-size: 20px;           /* distance between lines */
+  --grid-thickness: 1px;       /* line width */
+  --hr-line: rgba(161, 161, 161, 0.5);      /* colour of the <hr> line */
+
+
+  /* Background noise */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  --noise-size: 240px;         /* the tile repeats at this size */
+  --noise-opacity: 0.5;          /* 0 = off, 1 = as strong as the tile itself (the tile is already 40%) */
+  --noise-blend: hard-light;      /* try: overlay, soft-light, multiply, screen, normal */
+  /* 3D shape (read by main.js)
+  --shape-color: #2CF8FF;
+  --shape-rim: #F43B8B;
+  --warp-strength: 0.6;
+  --warp-radius: 1.1;
+  --spin-speed: 0.2;
+  */
+
+/* Camera */
+  --camera-distance: 6;
+  /* bigger = more zoomed out */
+  --camera-distance-mobile: 1;
+  /* same, for portrait screens (was 8) */
+  --camera-elevation: 45;
+  /* degrees: 0 = level view, 90 = straight down (text perfectly flat) */
+  --camera-azimuth: 180;
+  /* degrees. 0 = front, 30 = from the right, -30 = from the left */
+  --text-width: 9;
+  /* size of the name in the 3D scene */
+  --text-fit: 0.85;
+  /* the name may use up to 90% of the screen width */
+  --text-y: 0;
+  /* height of the text; the old floor was at -2 */
+  --text-tilt: 20;
+  /* -90 = lying flat on the floor, 0 = standing upright */
+  --text-front: 2;     /* 0 = inside the torus, bigger = closer to the camera */
+
+/* Type */
+  --size-hero: clamp(4rem, 15vw, 15rem);
+  --size-title: 16rem;
+  --size-body: clamp(1.1rem, 2vw, 1.6rem);
+  --text-font:  var(--font-ibm);
+  --hero__title: #6CB78F;
+  --hero__subtitle-color: #E0FFF0;
+  --hero-font: 'Microgramma', sans-serif;
+    
+/* Layout */
+  --max-width: 100%;
+  --gutter: 3rem;
+  --grid-gap: 16px;
+  --section-space: clamp(128px, 8vw + 48px, 256px);
+
+  --exposure: 1.1;          /* overall brightness: 0.8 darker, 1.4 brighter */
+
+  --nav-text: #E0FFF0;
+  --nav-accent: #6CB78F;
+
+/* 3D shape (read by main.js) */
+  --shape-style: glass;
+  --shape-opacity: 0.3;
+  --warp-strength: 1;
+  --warp-radius: 0.3;
+  --spin-speed: 0.01;
+
+    /* hover displacement */
+  --warp-ripple: 9;       /* ripple density: higher = more, tighter rings */
+  --warp-speed: 0.5;        /* how fast the ripples travel */
+  --warp-pulse: 1;      /* 0 = one smooth bulge, 1 = strong rippling */
+  --warp-ease: 3.5;         /* how quickly it swells in and out: higher = snappier */
+  --warp-follow: 10;      /* how tightly it tracks the cursor: lower = lazier trail */
+
+  /* starting position of the shape */
+  --shape-x: 0;           /* left (-) / right (+) */
+  --shape-y: -0.4;           /* down (-) / up (+) */
+  --shape-z: 0;           /* away from camera (-) / toward it (+) */
+  --shape-rot-x: 43;      /* start tilt, in degrees (43 matches your old 0.75) */
+  --shape-rot-y: 70;
+  --shape-rot-z: 0;
+  --shape-scale: 1;       /* 1 = current size */
+
+  /* ---------- POINT CLOUD (your .glb model) ----------
+     Read by main.js. Save + refresh the page after changing any of these. */
+  --model-size: 3;           /* how big the model is (its longest side) */
+  --cloud-count: 8000;       /* number of dots: fewer = sparser */
+  --cloud-size: 0.05;        /* dot size */
+  --cloud-color: #E0FFF0;    /* dot colour */
+  --cloud-glow: 1.1;         /* dot brightness; above 1 makes the bloom pick them up */
+  --cloud-opacity: 1;
+  --cloud-core: 0.9;        /* dot softness: 0.05 = fuzzy glow, 0.9 = crisp dot */
+  --cloud-blend: additive;   /* additive = glows where dots overlap | normal = flat colour */
+  --cloud-scatter: 0.01;      /* 0 = dots sit on the surface; higher = fuzzy, floaty */
+  /* wireframe lines joining the dots */
+  --line-on: 1;              /* 1 = show lines, 0 = dots only */
+  --line-color: #E0FFF0;
+  --line-glow: 0.9;
+  --line-opacity: 0.35;
+  --line-neighbours: 5;      /* links per dot: fewer = cleaner */
+  --line-reach: 2;         /* longest link allowed (multiple of the average dot spacing) */
+
+  /* ---------- SCROLL WARP (every page) ---------- */
+  --warp-tilt: 11deg;        /* images: how far the top/bottom edges tilt while scrolling */
+  --warp-stretch: 0.4;      /* images: how much they stretch */
+  --warp-text-shift: 10px;   /* text: how far it slides while scrolling */
+  --warp-text-stretch: 0.1; /* text: how much it stretches */
+  --warp-perspective: 500px; /* lower = more dramatic 3D tilt */
+  --warp-lens: 0.10;         /* page-wide lens: permanent edge bend at rest (0 = flat until you scroll) */
+  --warp-gain: 0.0;          /* extra bend while scrolling */
+  --warp-pull: 0;          /* how much elements near the edges shrink */
+  --warp-shift: 1px;        /* how far elements near the edges are pulled toward the centre */
+
+  
+  --shape-color: #d4fff9;
+  --shape-rim: #3bf48ed7;        /* edge glow */
+  --glass-roughness: 0.4;      /* 0 = crystal clear, higher = frosted */
+  --glass-reflection: 0.4;      /* strength of the highlights */
+  --glass-iridescence: 1;       /* 0 = off, 1 = colour shift */
+  --shadow-opacity: 0.9;       /* a lighter shadow suits glass */
+
+/* title texture */
+  --title-metalness: 0.9;     /* 0 = plastic, 1 = chrome */
+  --title-roughness: 0.7;     /* 0 = mirror, higher = brushed */
+  --title-iridescence: 6;   /* holographic shift, 0 = off */
+  --title-depth: 0.175;        /* thickness of the letters */
+  --title-bevel: 0.02;        /* rounded edge size */
+
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+p {
+  font-family: var(--text-font);
+  font-weight: 300;
+}
+
+p2 {
+  font-family: var(--text-font);
+  font-weight: 300;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: .8em;
+}
+
+h2  {
+  font-family: 'Microgramma', sans-serif;
+  font-weight: 700;
+  font-size: 3rem;
+  color: var(--text-subtitle);
+}
+
+
+/* ==========================================================
+   NAV: name top left (replaces "Home")
+   ========================================================== */
+.nav__brand {
+  position: absolute;
+  left: calc(var(--hud-inset-x) + 1rem);
+  /* clears the HUD corner mark */
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Michroma', sans-serif;
+  font-size: 1.2rem;
+  line-height: 0.95;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: var(--nav-text);
+  text-shadow: 0 0 4px rgba(8, 8, 8, 0.4);
+  transition: color 0.4s ease;
+}
+
+.nav__brand span {
+  display: inline;
+}
+
+.nav__brand:hover {
+  color: var(--nav-accent);
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;          /* above the hero */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 70px;
+  background-color: rgb(from var(--pla) r g b / 0.0);   /* always on: no scroll transition */
+ /* backdrop-filter: blur(10px); */
+}
+
+
+.nav__link {
+  font-size: 0.8rem;
+  font-weight: 900;
+  font-family: var(--font-ibm);
+  letter-spacing: 0.05em;
+  padding: 0.3rem 0.3rem;
+  margin: 0 0.5rem;
+  /* border: 1px solid #dad5d4; */
+  text-transform: uppercase;       /* no uppercase */
+  color: var(--nav-text);
+  text-align: center;
+  transition: color 0.8s ease;
+  text-shadow: 0 0 4px rgba(8, 8, 8, 0.4);
+}
+
+.nav__link:hover {
+  color: var(--nav-accent);
+
+}
+
+
+body {
+  background-size: 1vw 60%;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(180deg, #000 10%, #707070 90%);
+    background-size: 10vw;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cover {
+  background-color: rgb(from var(--bg) r g b / 0.75);
+  background-image:
+    linear-gradient(to right, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness)),
+    linear-gradient(to bottom, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness));
+  background-size: var(--grid-size) var(--grid-size);
+  /* filter: url(#grain-displace); */
+  position: relative;
+  overflow: hidden; /* creates a new BFC, prevents margin collapse */
+  z-index: 1;
+  /* above the hero */
+ /* border-top-left-radius: var(--cover-radius);
+  border-top-right-radius: var(--cover-radius); */
+  box-shadow: 0 -14px 40px rgba(58, 47, 43, 0.1);
+  /* soft shadow so the edge reads as a lifted sheet */
+  backdrop-filter: blur(5px);
+}
+
+
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.section-title {
+  margin: 0 0 32px;
+  font-size: clamp(1rem, 6vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-family: "microgramma", sans-serif;
+  color: var(--text-subtitle);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100vh;
+  min-height: 520px;
+  overflow: hidden;
+  background: var(--bg-hero);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;                       /* over the 3D canvas, under the tagline text */
+  pointer-events: none;
+  background-image: var(--noise);
+  background-size: var(--noise-size);
+  opacity: var(--noise-opacity);
+  mix-blend-mode: var(--noise-blend);
+}
+
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;            /* in front of the text */
+  touch-action: pan-y;
+  
+}
+
+.hero__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hero__title {
+  margin: 0;
+  font-size: var(--size-hero);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-family: 'Microgramma', sans-serif;
+  text-transform: uppercase;
+}
+
+.hero__subtitle {
+  margin: 16px 0 0;
+  font-size: 1.1rem;
+  color: #fff;
+  text-transform: uppercase;
+  font-family: 'Michroma', sans-serif;
+}
+
+/* Tagline: plain, real type in the bottom-left of the hero */
+.hero__tagline {
+  position: absolute;
+  left: var(--hud-inset-x);
+  bottom: calc(var(--hud-inset-y) + 4.5rem);
+  z-index: 2;
+  margin: 0;
+  white-space: nowrap;      
+  font-family: "microgramma", sans-serif;
+  font-size: 2.5rem;              /* below 1024px, same as theirs */
+  font-weight: 600;
+  line-height: 0.85;
+  letter-spacing: 0.0em;
+  text-transform: uppercase;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.hero__tagline .tag-1 { color: rgba(224, 255, 240, 0.9); }
+.hero__tagline .tag-2 { color: rgba(108, 183, 143, 0.9); }
+.hero__tagline .tag-3 { color: rgba(224, 255, 240, 0.9); }
+
+
+@media (min-width: 1024px) {
+  .hero__tagline {
+    font-size: clamp(5.4rem, 0.93rem + 4.36vw, 9.3rem);   /* +15% */
+  }
+}
+
+@media (max-width: 600px) {
+  .hero__tagline {
+    font-size: 1.6rem;
+    bottom: calc(var(--hud-inset-y) + 9.5rem);
+  }
+}
+
+
+
+/* ---------- About ---------- */
+.about {
+  padding: 1vw 0 1vw;
+  margin: 20% auto;
+  width: 40%;
+  border: var(--hr-line) solid 1px;
+  border-radius: 4px;
+}
+
+.about__text {
+  margin-bottom: 4em;
+  max-width: none;
+  font-size: 1.3em;
+  font-family: var(--font-ibm);
+  font-weight: 100;
+  font-style: normal;
+  line-height: 1;
+}
+
+/* ---------- Work grid ---------- */
+.work {
+  padding: 60px 0 var(--section-space);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);   /* 2 per row */
+  gap: var(--grid-gap);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* space between header, image and description */
+}
+
+.card__header {
+  display: flex;
+  justify-content: space-between;
+  /* title left, button right */
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  /* lets the button drop under the title on narrow cards */
+}
+
+.card__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.5em 1em;
+  border: 1px solid var(--card-button);
+  border-radius: 999px;
+  font-family: 'Microgramma', sans-serif;
+  font-size: 0.8rem;
+  color: var(--card-button);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.7s ease, border-color 0.7s ease;   /* hover fade speed: change the 0.7s */
+}
+
+.card:hover .card__button,
+.card:focus-visible .card__button {
+  color: var(--accent);        /* was rgba(var(--accent), 1), which isn't valid CSS, so the text colour never changed */
+  border: 1px solid var(--accent);
+}
+
+.card__media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--placeholder);
+}
+
+.card__image,
+.card__video,
+.card__gif {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease, opacity 0.3s ease;
+}
+
+/* Signal Drift card: shift which part of the image shows */
+.card--signal-drift .card__image {
+  object-position: 100% 100%;
+  /* horizontal vertical: 0% = left/top, 50% = centre, 100% = right/bottom */
+}
+
+/* video waits invisible on top of the image */
+.card__video,
+.card__gif {
+  opacity: 0;
+}
+
+.card:hover .card__video,
+.card:hover .card__gif,
+.card:focus-visible .card__video,
+.card:focus-visible .card__gif {
+  opacity: 1;
+}
+
+.card__title {
+  margin: 16px 0 4px;
+  font-size: 2em;
+  font-family: 'Michroma', sans-serif;
+  color: var(--text-subtitle);
+  font-weight: 700;
+}
+
+.card__meta {
+  margin: 0;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: var(--text-muted);
+}
+/* ---------- Mobile ---------- */
+@media (max-width: 700px) {
+  .grid { grid-template-columns: 1fr; }   /* 1 per row on phones */
+  :root { --section-space: 80px; --gutter: 1.25rem; }
+  .about { width: 80%; }
+}
+
+
+/* ==========================================================
+   PROJECT PAGE
+   Uses the same variables, fonts and radius as the home page.
+   Change the three values below to restyle the whole page.
+   ========================================================== */
+:root {
+  --project-frame: 0px solid var(--text-muted);   /* border around the hero; use "none" for no frame */
+  --project-radius: 4px;                          /* same as your card images */
+}
+
+
+
+.project {
+  padding: 84px var(--project-inset-x) var(--section-space);   /* top padding clears the 60px fixed nav */
+  background-image:
+    linear-gradient(180deg, #000 10%, #707070 90%);
+}
+
+/* ---------- Hero ---------- */
+.project__hero {
+  border: var(--project-frame);
+  border-radius: var(--project-radius);
+  background-color: transparent;
+  overflow: hidden;
+}
+.project__hero img,
+.project__hero video {
+  display: inline;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+/* ---------- Title + details ---------- */
+.project__intro {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--grid-gap);
+  padding: 48px 0;
+}
+.project__title {
+  grid-column: 1 / 7;
+  grid-row: 1 / 2;
+  margin: 0;
+  font-family: "Microgramma", sans-serif;              
+  font-size: 9em;                        /* same as .card__title */
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.9;
+  color: var(--text);
+}
+.project__meta {
+  grid-column: 7 / 13;
+  grid-row: 1 / 2;
+  margin: 0;
+  padding: 3%;
+  background: rgba(224, 255, 240, 0.1);
+  backdrop-filter: blur(1px);
+  border-radius: 6px;
+}
+.project__meta > div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--grid-gap);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--grid-line);
+}
+.project__meta dt {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-family: var(--font-ibm);
+  font-weight: 300;
+  font-size: 0.6rem; 
+  /* letter-spacing: 0.02em; */
+}
+
+.project__meta dd {
+  margin: 0;
+  font-family: var(--font-ibm);
+  color: var(--text);
+  opacity: 0.8;
+  font-size: 0.7rem; 
+  font-weight: 300;
+  text-transform: none;
+  letter-spacing: 0.0em
+}
+
+
+/* ---------- Story ---------- */
+.project__story {
+  display: grid;
+  grid-column: 7 / 13;
+  grid-row: 2 / 2;
+  gap: 40px;
+  padding: 24px 0 var(--section-space);
+  height: 100%;
+  font-size: 1rem;                       /* body text: Courier New bold, inherited from body */
+}
+.project__text {
+  max-width: 62ch;
+  height: 100%;
+  margin: 0;
+  font-size: 1rem;                       /* body text: Courier New bold, inherited from body */
+  font-family: var(--font-ibm);
+  font-weight: 300;
+  color: var(--text);
+  line-height: 1.5;
+}
+.project__lead {
+  max-width: 100%;
+  margin: 0;
+  font-family: "Michroma", sans-serif;              /* Michroma */
+  font-size: clamp(1.4rem, 2.6vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* ---------- Images ---------- */
+.project figure {
+  margin: 0;
+}
+
+.project figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  
+  border-radius: var(--project-radius);
+  background: var(--placeholder);
+}
+
+.project__full {
+  margin-bottom: var(--section-space);
+}
+
+/* image beside text */
+.project__row {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--grid-gap);
+  align-items: start;
+  margin-bottom: var(--section-space);
+  margin-top: var(--section-space);
+}
+
+.project__row .project__media {
+  grid-column: 1 / 6;
+}
+
+.project__row .project__text {
+  grid-column: 7 / 13;
+}
+
+.project__row--reverse .project__media {
+  grid-column: 8 / 13;
+}
+
+.project__row--reverse .project__text {
+  grid-column: 1 / 7;
+}
+/* two images side by side */
+.project__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--grid-gap);
+}
+
+hr {
+  width: 100%;
+  height: 0;
+  border: 0;
+  border-top: 1px solid rgba(224, 255, 240, 0.16);   /* same hairline as the Disciplines rows */
+  background: none;
+  margin: 80px 0 40px;
+}
+
+/* Footer contact section - centered with gradient */
+.footer {
+  /* the cover section's grid, drawn over the gradient (same variables: --grid-line / --grid-size / --grid-thickness) */
+  background-image:
+    linear-gradient(to right, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness)),
+    linear-gradient(to bottom, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness)),
+    linear-gradient(180deg, #040e09 0%, #08160f 50%, #070a0a 100%);
+  background-size: var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size), 100% 100%;
+  padding: 4rem 2rem;
+  min-height: auto;
+}
+
+.footer__content-wrapper {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0 2rem;
+}
+
+.footer__title {
+  font-size: 4.5rem;
+  font-weight: 700;
+  color: var(--text);
+  opacity: 0.8;
+  margin-bottom: 0.8rem;
+  text-transform: uppercase;
+}
+
+.footer__content-wrapper p {
+  font-size: 1.1rem;
+  max-width: 600px;
+  line-height: 1.8;
+  
+  margin: 0 auto;
+}
+
+/* Links centered */
+.footer__links {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.button--inline {
+  font-size: 1rem;
+  padding: 0.8rem 1.8rem;
+  background-color: transparent;
+  color: var(--text-muted);
+  border: 0.5px solid var(--text-muted);      /* thinner stroke */
+  border-radius: 10px;                       /* corner radius (999px = full pill) */
+  text-transform: uppercase;
+  font-family: 'Microgramma', sans-serif;
+  font-weight: 700;
+  transition: all 0.5s ease;
+}
+
+
+
+.button--inline:hover {
+  background-color: var(--hud-accent);
+  color: #1B1B1B;
+  transform: translateY(-2px);
+}
+
+/* Social links centered */
+.socials-footer {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+  
+}
+
+.socials-footer__link {
+  width: 48px;
+  height: 48px;
+  opacity: 0.5;
+  transition: all 0.2s ease;
+  color: var(--hud-accent);
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.1));
+}
+
+.socials-footer__link svg {
+  width: 20px;
+  height: 20px;
+  fill: #E0FFF0;
+  opacity: 0.8;
+  color: #E0FFF0;
+  transition: all 0.2s ease;
+}
+
+.socials-footer__link:hover {
+  opacity: 1;
+  transform: scale(1.3);
+  color: var(--hud-accent);
+  fill: var(--hud-accent);
+}
+
+.socials-footer__link:hover svg{
+  fill: #6CB78F;
+  color: #6CB78F;
+  opacity: 1;
+}
+
+/* Copyright centered */
+.footer__copyright {
+  margin-top: 1.5rem;
+  color: #888888;
+  text-align: center;
+}
+
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1199px) {
+  :root {
+    --project-hero-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 700px) {
+
+  
+
+  /* same breakpoint as your home page grid */
+  .project__intro {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .project__title,
+  .project__meta,
+  .project__story {
+    grid-column: 1;
+    grid-row: inherit;
+  }
+
+  .project__row,
+  .project__row--reverse {
+    grid-template-columns: 1fr;
+  }
+
+  .project__row .project__media,
+  .project__row .project__text,
+  .project__row--reverse .project__media,
+  .project__row--reverse .project__text {
+    grid-column: 1;
+    grid-row: inherit;
+  }
+
+  .project__pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+
+  .project .project__row,
+  .project .project__row--reverse {
+    display: block;
+    /* removes the 12-column grid, so the column numbers stop applying */
+  }
+
+  .project .project__row .project__media {
+    margin-bottom: var(--grid-gap);
+    /* space between the image and its text */
+  }
+}
+
+/* ==========================================================
+   SCROLL REVEALS (driven by reveal.js)
+   ========================================================== */
+:root {
+  --rv-duration: 0.9s;
+  --rv-ease: cubic-bezier(0.2, 0.7, 0.2, 1);   /* fast start, long soft landing */
+  --rv-distance: 32px;                          /* how far "up" items rise */
+  --rv-word-stagger: 45ms;                      /* delay between words */
+}
+
+/* every revealed element: how it animates */
+.js [data-rv] {
+  transition:
+    opacity   var(--rv-duration) var(--rv-ease) var(--rv-delay, 0ms),
+    transform var(--rv-duration) var(--rv-ease) var(--rv-delay, 0ms),
+    clip-path var(--rv-duration) var(--rv-ease) var(--rv-delay, 0ms);
+}
+
+/* starting (hidden) states */
+.js [data-rv="up"]   { opacity: 0; transform: translateY(var(--rv-distance)); }
+.js [data-rv="fade"] { opacity: 0; }
+.js [data-rv="clip"] { clip-path: inset(0 0 100% 0); }                 /* fully wiped away, reveals top to bottom */
+.js [data-rv="line"] { transform: scaleX(0); transform-origin: left; } /* draws in left to right */
+
+/* revealed state */
+/* (text opacity comes from --text-opacity, set in the ROUND 7 block) */
+.js [data-rv].is-in {
+  opacity: var(--text-opacity, 1);
+  transform: none;
+  clip-path: inset(0 0 0 0);
+}
+
+/* word-by-word text */
+.rv-word {
+  display: inline-block;
+  overflow: hidden;                /* the mask each word slides up out of */
+  vertical-align: top;
+  padding-bottom: 0.12em;          /* stops descenders (g, y) being clipped; raise if they still are */
+  margin-bottom: -0.12em;
+}
+.rv-word__in {
+  display: inline-block;
+  transform: translateY(110%);
+  transition: transform var(--rv-duration) var(--rv-ease);
+  transition-delay: calc(var(--rv-delay, 0ms) + var(--i) * var(--rv-word-stagger));
+}
+[data-rv].is-in .rv-word__in { transform: none; }
+
+/* real text for screen readers, invisible on screen */
+.rv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+/* ==========================================================
+   SCROLL WARP, whole page (driven by warp.js)
+   warp.js puts the class .warp on every text block, image, video and embed,
+   and gives each one three numbers while the page moves:
+     --edge    -1 at the top of the screen ... +1 at the bottom
+     --edge-x  -1 at the left ... +1 at the right
+     --bend    how strongly it is bent (0 in the centre, biggest at the corners)
+   Strength: the --warp-* variables at the top of this file.
+   What gets warped: the TARGETS list in warp.js.
+   Text and images use the separate `scale` / `translate` properties so they
+   don't fight the entrance animations. The HUD is never given .warp.
+   ========================================================== */
+.warp {
+  scale:
+    calc(1 - var(--bend, 0) * var(--warp-pull))
+    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-stretch)));
+  translate:
+    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1)
+    calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-shift) * -1);
+}
+.warp--media {            /* images, video, embeds: also tilt in 3D, like the hero */
+  scale:
+    calc(1 - var(--bend, 0) * var(--warp-pull))
+    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-stretch)));
+  translate:
+    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1)
+    calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1);
+  transform: perspective(var(--warp-perspective)) rotateX(calc(var(--scroll-v, 0) * var(--edge, 0) * var(--warp-tilt) * -1));
+  will-change: transform, scale, translate;
+}
+
+
+/* ==========================================================
+   PROJECT PAGES: labelled sections + image grids
+   (the "Array of Stars" style: small uppercase label, short text,
+   then equal-size image tiles in a grid)
+
+   HOW TO EDIT
+   - Gap between tiles:      --tile-gap
+   - Space between sections: --tile-section-space
+   - Columns:  <div class="project__grid">            = 3 columns
+               <div class="project__grid project__grid--2"> = 2 columns
+   - Tile shape: <figure class="project__tile">          = 3:4 (portrait)
+                 <figure class="project__tile project__tile--square"> = 1:1
+                 add project__tile--wide for 4:3 landscape
+   - Crop focus: style="--pos: 20% 50%" on a figure moves what stays visible
+   - Show a whole image with no crop: add project__tile--fit
+   - Each tile links to the full uncropped image (opens in a new tab)
+   Nothing above this block was changed; only these rules were added.
+   ========================================================== */
+.project {
+  --tile-gap: 12px;
+  --tile-section-space: clamp(40px, 4vw, 72px);
+}
+
+.project__section { margin-top: var(--tile-section-space); }
+.project__section + .project__section { margin-top: var(--tile-section-space); }
+
+.project__label {
+  margin: 0 0 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.project__section > .project__text {
+  height: auto;
+  max-width: 52ch;
+  margin: 0 0 24px;
+}
+
+.project__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--tile-gap);
+}
+.project__grid--2 { grid-template-columns: repeat(2, 1fr); }
+
+.project__tile { margin: 0; overflow: hidden; border-radius: var(--project-radius); }
+.project__tile a { display: block; }
+.project .project__tile img {          /* ".project" in front beats the older ".project figure img" rule */
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;                 /* default tile shape */
+  height: auto;
+  object-fit: cover;
+  object-position: var(--pos, 50% 50%);
+}
+.project .project__tile--square img { aspect-ratio: 1 / 1; }
+.project .project__tile--wide img   { aspect-ratio: 4 / 3; }
+.project .project__tile--fit img    { object-fit: contain; background: #fff; }   /* whole image, letterboxed */
+
+/* text beside a video / embed */
+.project__split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--tile-gap) calc(var(--tile-gap) * 4);
+  align-items: start;
+}
+.project__split > .project__text { height: auto; margin: 0; }
+.project__embed {
+  --embed-height: 720px;               /* height of the Instagram reel box */
+  width: 100%;
+  max-width: 420px;
+  height: var(--embed-height);
+  margin: 0 auto;                      /* centred in its column (was pushed right) */
+  border: 0;
+  border-radius: var(--project-radius);
+  background: #000;
+}
+
+@media (max-width: 900px) {
+  .project__grid, .project__grid--2 { grid-template-columns: repeat(2, 1fr); }
+  .project__split { grid-template-columns: 1fr; }
+  .project__embed { margin: 0 auto; }
+}
+@media (max-width: 520px) {
+  .project { --tile-gap: 8px; }
+}
+
+
+
+/* ==========================================================
+   ENTRANCE ANIMATIONS (extra types for reveal.js)
+   ========================================================== */
+.hero__tagline span { display: inline-block; }
+
+/* decode: text blurs in while it scrambles into place */
+.js [data-rv="decode"] {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 0.35s ease var(--rv-delay, 0ms),
+    filter 0.7s ease var(--rv-delay, 0ms);
+}
+.js [data-rv="decode"].is-in { opacity: var(--text-opacity, 1); filter: none; }
+
+/* images: scan-wipe plus a bright, blurred "powering on" flash that settles */
+.js [data-rv="clip"] img {
+  filter: brightness(1.8) saturate(0.2) blur(8px);
+  transition: filter 1.2s ease var(--rv-delay, 0ms);
+}
+.js [data-rv="clip"].is-in img { filter: none; }
+
+/* HUD pieces power on one after another (the HUD is never warped, only faded in) */
+@keyframes hud-in {
+  from { opacity: 0; filter: blur(6px); }
+  to   { opacity: 1; filter: none; }
+}
+.js .hud__corner   { animation: hud-in 0.9s ease 0.2s both; }
+.js .hud__ruler    { animation: hud-in 1.2s ease 0.5s both; }
+.js .hud__clock    { animation: hud-in 0.9s ease 0.9s both; }
+.js .hud__socials  { animation: hud-in 0.9s ease 1.1s both; }
+.js .hud__scroller { animation: hud-in 0.9s ease 1.3s both; }
+
+
+/* ==========================================================
+   IMAGE VIEWER (lightbox.js)
+   ========================================================== */
+.project__tile a { cursor: zoom-in; }
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;                       /* above the nav and HUD */
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.82);    /* half-opaque backdrop: change the last number */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.lightbox.is-open { opacity: 1; pointer-events: auto; }
+.lightbox__img {
+  max-width: 92vw;
+  max-height: 88vh;
+  object-fit: contain;
+  border-radius: var(--project-radius, 4px);
+  transform: scale(0.96);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lightbox.is-open .lightbox__img { transform: none; }
+.lightbox__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #E0FFF0;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(224, 255, 240, 0.4);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.lightbox__close:hover { background: rgba(224, 255, 240, 0.15); }
+
+
+/* ==========================================================
+   MOBILE: keep content clear of the HUD at the sides
+   (top and bottom spacing unchanged). Increase 11vw to push further in.
+   ========================================================== */
+@media (max-width: 700px) {
+  :root {
+    --gutter: 11vw;
+  }
+
+  .footer {
+    padding-left: 11vw;
+    padding-right: 11vw;
+  }
+
+  .nav {
+    justify-content: flex-end;
+    padding-right: calc(var(--hud-inset-x) + 0.4rem);
+  }
+
+  .nav__link {
+    font-size: 0.7rem;
+    margin: 0 0.2rem;
+    letter-spacing: 0;
+  }
+
+  .nav__brand {
+    font-size: 0.8rem;
+    left: calc(var(--hud-inset-x) + 0.6rem);
+  }
+}
+
+
+/* ==========================================================
+   EXTRA SETTINGS (tweak these)
+   ========================================================== */
+:root {
+  --hero-fade: 0.75;            /* bottom darkness of the hero gradient (matches the cover's 0.75) */
+  --hero-fade-from: 0%;         /* where the gradient starts, from the top: try 40% for a lower start */
+  --stroke-width: 0.5px;          /* "Get in Touch" outline */
+  --stroke-color: rgba(224, 255, 240, 0.85);
+  --noise-blend-bg: plus-lighter;   /* noise on footer + project pages. Try: screen, overlay, soft-light */
+  --noise-opacity-bg: 0.5;
+  --cursor-size: 20.4px;          /* diameter at rest */
+  --cursor-color: #E0FFF0;
+  --cursor-glow: rgba(224, 255, 240, 0.55);   /* glow colour; use rgba(...,0) for none */
+  --cursor-width: 1px;
+  --cursor-hover-scale: 1.48;      /* size over links / cards, as a multiple of --cursor-size (1 = no growth) */
+  --cursor-down-scale: 0.7;       /* size while the mouse button is held */
+  --cursor-glow-blur: 8px;        /* outer glow spread; 0 = no outer glow */
+  --cursor-glow-inner: 6px;       /* inner glow spread; 0 = none */
+  --cursor-soft: 0.4px;           /* edge softness (blur); 0 = crisp line */
+}
+
+/* ---------- hero gradient: transparent at the top, dark at the bottom (under HUD, nav and tagline) ---------- */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;                    /* over the 3D canvas (1), under the tagline (2, later in the page) and noise (3) */
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgb(from var(--bg) r g b / 0) var(--hero-fade-from),
+    rgb(from var(--bg) r g b / var(--hero-fade)) 100%);
+}
+
+/* ---------- "Get in Touch" outline (all footers) ---------- */
+.footer__title {
+  color: transparent;
+  -webkit-text-stroke: var(--stroke-width) var(--stroke-color);
+  paint-order: stroke fill;
+  opacity: 1;
+}
+
+/* ---------- footer noise (same noise file as the header) ---------- */
+.footer { position: relative; isolation: isolate; }
+.footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;                   /* above the footer's gradient + grid, below its text */
+  pointer-events: none;
+  background-image: var(--noise);
+  background-size: var(--noise-size);
+  opacity: var(--noise-opacity-bg);
+  mix-blend-mode: var(--noise-blend-bg);
+}
+
+/* ---------- project page noise: sits on the page background, behind all text and images ---------- */
+.project { position: relative; isolation: isolate; }
+.project::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--noise);
+  background-size: var(--noise-size);
+  opacity: var(--noise-opacity-bg);
+  mix-blend-mode: var(--noise-blend-bg);
+}
+
+/* ---------- footer social icons (inline SVG so they all recolour) ---------- */
+.socials-footer__link svg.icon-stroke { fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* ---------- custom cursor (cursor.js) ---------- */
+.has-cursor, .has-cursor * { cursor: none !important; }
+.cursor {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 1000;                  /* above everything, including the image viewer */
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  border: var(--cursor-width) solid var(--cursor-color);
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+.cursor.is-on { opacity: 1; }
+.cursor.is-link { width: calc(var(--cursor-size) * var(--cursor-hover-scale)); height: calc(var(--cursor-size) * var(--cursor-hover-scale)); }
+.cursor.is-down { width: calc(var(--cursor-size) * var(--cursor-down-scale)); height: calc(var(--cursor-size) * var(--cursor-down-scale)); }
+
+
+/* ==========================================================
+   KESTREL-STYLE PROJECT LAYOUT  (classes start with k-)
+   Used on touch-echo.html. To use it on another page, copy that page's
+   <section class="k-sec"> blocks and swap the images and text.
+   Modules:
+     k-full         one wide image
+     k-split        image + heading/text side by side  (add k-split--reverse to flip)
+     k-pair         two images side by side
+     k-row4         four small images in a row
+     k-nums         numbered steps
+   Spacing between blocks: --k-space.  Only layout, size and type here; colours come from your existing variables.
+   ========================================================== */
+.project { --k-space: clamp(40px, 5vw, 88px); }
+.k-sec { margin-top: var(--k-space); }
+.project .project__tile.k-img img { aspect-ratio: 3 / 4; height: auto; object-fit: cover; }   /* portrait 3:4 by default; see the modules below */
+
+.k-split {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--grid-gap);
+  align-items: start;
+}
+.k-split > .k-media { grid-column: 1 / 6; }
+.k-split > .k-copy  { grid-column: 7 / 13; }
+.k-split--reverse > .k-media { grid-column: 8 / 13; grid-row: 1; }
+.k-split--reverse > .k-copy  { grid-column: 1 / 7;  grid-row: 1; }
+
+.k-h2 {
+  margin: 0 0 1.25rem;
+  font-family: "Michroma", sans-serif;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.k-copy .project__text { height: auto; max-width: 46ch; margin: 0; }
+
+.k-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--grid-gap); }
+.project .k-pair .project__tile.k-img img { aspect-ratio: 4 / 3; }   /* pairs are landscape 4:3 */
+.k-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--grid-gap); }
+.k-row4 .k-img img { aspect-ratio: 3 / 4; }
+
+.k-nums { border-bottom: 1px solid var(--hr-line); }
+.k-num-item {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--grid-gap);
+  align-items: start;
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--hr-line);
+}
+.k-num { margin: 0; font-family: "microgramma", sans-serif; font-size: clamp(3rem, 7vw, 4.5rem); line-height: 1; color: var(--text-muted); }
+.k-h3 { margin: 0 0 0.5rem; font-family: "microgramma", sans-serif; font-size: clamp(1rem, 1.6vw, 1.5rem); text-transform: uppercase; }
+.k-num-item .project__text { height: auto; margin: 0; max-width: 40ch; }
+
+@media (max-width: 900px) {
+  .k-split { display: block; }
+  .k-split > .k-copy { margin-top: 1.25rem; }
+  .k-row4 { grid-template-columns: repeat(2, 1fr); }
+  .k-num-item { grid-template-columns: auto 1fr; }
+}
+
+
+/* ==========================================================
+   ROUND 4
+   ========================================================== */
+
+/* cursor: soft edge + glow */
+.cursor {
+  box-shadow: 0 0 var(--cursor-glow-blur) var(--cursor-glow), inset 0 0 var(--cursor-glow-inner) var(--cursor-glow);
+  filter: blur(var(--cursor-soft));
+}
+
+/* footer: entrance animations must not clip the buttons' hover movement / borders */
+.js [data-rv="up"].is-in,
+.js [data-rv="fade"].is-in,
+.js [data-rv="decode"].is-in,
+.js [data-rv="line"].is-in { clip-path: none; }
+
+/* ---------- HERO MICROGRAPHICS (layout copied from niceunderground) ----------
+   Each block is placed with --x (from the left) and --y (from the top) set on the element in index.html.
+   Font and colours come from your HUD variables (--hud-font, --text-subtitle). */
+.hero__micro {
+  position: absolute;
+  inset: 0;
+  z-index: 2;                       /* over the hero gradient, under the HUD and noise */
+  pointer-events: none;
+  --micro-size: 0.7rem;
+
+  /* ---- where each hero micrograph sits: x = from the left, y = from the top ---- */
+  --micro-list-x: 85%;   --micro-list-y: 74%;                         /* the "[ ok ] immersive ..." list */
+  --micro-scroll-x: var(--hud-inset-x);   --micro-scroll-y: 70%;      /* "Scroll to explore" */
+  --micro-drag-x: calc(var(--hud-inset-x) + 60%);     --micro-drag-y: 32%;        /* "Click and drag" */
+}
+
+.micro {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  max-width: 30ch;
+  font-family: var(--hud-font);
+  font-size: var(--micro-size);
+  font-weight: 100;
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+  opacity: 0.6;
+}
+
+.micro__line {
+  display: block;
+}
+
+.micro__dim {
+  opacity: 0.45;
+}
+
+.micro--name {
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.25;
+}
+
+.micro--intro {
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.8;
+  max-width: 36ch;
+}
+
+@media (max-width: 700px) {
+  .micro--hide-sm {
+    display: none;
+  }
+
+  /* phones keep the name + intro only */
+  .micro--intro {
+    --x: 11vw !important;
+    --y: 20% !important;
+  }
+}
+
+
+/* ==========================================================
+   ROUND 5
+   ========================================================== */
+
+/* ---------- ABOUT / PHILOSOPHY (layout from your screenshot) ----------
+   Sizes: headline ~3.7vw (uppercase, tight leading), body ~0.86vw in two columns.
+   Edit the three variables to resize. */
+.about {
+  --about-headline-size: clamp(1.8rem, 3.7vw, 5rem);
+  --about-headline-width: 58vw;
+  --about-body-size: clamp(0.8rem, 0.86vw, 1rem);
+  width: auto;
+  margin: clamp(80px, 14vw, 220px) 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.about__label {
+  margin: 0 0 clamp(2rem, 6vw, 6rem);
+  font-family: var(--font-ibm);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.about__headline {
+  max-width: var(--about-headline-width);
+  margin: 0 0 clamp(3rem, 9vw, 9rem);
+  font-family: var(--hero-font);
+  font-size: var(--about-headline-size);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0em;
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+}
+.about__cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 31vw));   /* two columns, like the screenshot */
+  gap: 1.5vw;
+}
+.about__col {
+  margin: 0;
+  font-family: var(--font-ibm);
+  font-size: var(--about-body-size);
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--text);
+}
+@media (max-width: 900px) {
+  .about__headline { max-width: none; }
+  .about__cols { grid-template-columns: 1fr; gap: 1.25rem; }
+  .about__col { font-size: 0.9rem; }
+}
+
+/* ---------- scroll hint micrograph (hero) ---------- */
+.micro--scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: none;
+
+}
+
+.micro__mouse {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 22px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+
+.micro__mouse::after {
+  /* the scroll wheel dot, sliding down and fading */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: micro-wheel 1.8s ease-in-out infinite;
+}
+
+@keyframes micro-wheel {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+/* ---------- PROJECT PAGE HEADER (layout from the "A Day" screenshots) ----------
+   Hero image: smaller, centred, with headroom. Settings: */
+.project {
+  /* sideways padding of every project page: always clear of the ruler (left) and scroller dots (right). Raise the last number for more room */
+  --project-inset-x: max(var(--gutter), calc(var(--hud-ruler-inset-x) + var(--ruler-width) + clamp(1rem, 3vw, 2.5rem)));
+  --project-hero-width: 60%;                          /* hero image width */
+  --project-hero-top: clamp(24px, 6vw, 110px);        /* headroom above it (on top of the nav space) */
+  --project-hero-ratio: 16 / 9;                       /* its shape; the image is cropped to fit, never stretched */
+  --meta-gap: 0.75rem;                                /* gap between a label (dt) and its value (dd) */
+  --meta-label-width: 8rem;                           /* width of the label column */
+  --meta-line: rgba(224, 255, 240, 0.28);             /* the horizontal lines between rows; raise the last number to see them more */
+}
+.project .project__hero {
+  width: var(--project-hero-width);
+  margin: var(--project-hero-top) auto 0;
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: var(--project-hero-ratio);
+  overflow: hidden;
+}
+.project .project__hero img,
+.project .project__hero video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* title across the full width, then: small label | text | details card */
+.project .project__intro {
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: none;
+  padding: clamp(32px, 5vw, 72px) 0 0;
+  align-items: start;
+}
+.project .project__title {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  text-align: center;
+  margin-bottom: clamp(48px, 9vw, 160px);
+}
+.project__tag {
+  grid-column: 1 / 3;
+  grid-row: 2;
+  margin: 0;
+  font-family: var(--font-ibm);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.project .project__story {
+  grid-column: 3 / 9;      /* text block: columns 3-8, leaving column 9 empty before the details card */
+  grid-row: 2;
+  display: block;
+  height: auto;
+  padding: 0;
+}
+.project .project__story .project__lead { margin: 0 0 1.75rem; }
+.project .project__story .project__text {
+  max-width: none;       /* same width as the lead above it, so the two stay aligned while the page warps */
+  height: auto;
+}
+.project .project__story .project__text + .project__text { margin-top: 1rem; }
+.project .project__meta {
+  grid-column: 10 / 13;
+  grid-row: 2;
+  align-self: start;
+}
+@media (max-width: 900px) {
+  .project { --project-hero-width: 100%; }
+  .project .project__title,
+  .project .project__tag,
+  .project .project__story,
+  .project .project__meta { grid-column: 1 / -1; grid-row: auto; }
+  .project .project__story { margin: 1rem 0 2rem; }
+}
+
+/* ---------- details card: tighter label/value gap, visible row lines, fade-in ---------- */
+.project .project__meta > div {
+  grid-template-columns: var(--meta-label-width) 1fr;
+  gap: var(--meta-gap);
+  border-bottom: 1px solid var(--meta-line);
+}
+/* each value (dd) fades in one after another, after the card itself */
+.js .project__meta dd[data-rv] { transition-delay: calc(var(--rv-delay, 0ms) + var(--dd-i, 0) * 90ms); }
+.project__meta > div:nth-child(2) dd { --dd-i: 1; }
+.project__meta > div:nth-child(3) dd { --dd-i: 2; }
+.project__meta > div:nth-child(4) dd { --dd-i: 3; }
+.project__meta > div:nth-child(5) dd { --dd-i: 4; }
+.project__meta > div:nth-child(6) dd { --dd-i: 5; }
+.project__meta > div:nth-child(7) dd { --dd-i: 6; }
+.project__meta > div:nth-child(8) dd { --dd-i: 7; }
+
+/* the big lead text: room for the descenders (g, y, p) that the word-by-word mask was cutting off */
+.project__lead { line-height: 1.25; }
+.project__lead .rv-word { padding-bottom: 0.3em; margin-bottom: -0.3em; }
+
+/* ---------- Touch Echo layout: aligned text + 1:1 / 3:4 / 4:3 image modules ---------- */
+/* heading and paragraph share one width, so their left edges stay aligned while the warp scales them */
+.k-copy { max-width: 30rem; }
+.k-copy > .k-h2,
+.k-copy > .project__text { width: 100%; max-width: none; }
+.k-copy .project__text + .project__text { margin-top: 1rem; }
+.k-num-item > div { max-width: 28rem; }
+.k-num-item > div > .k-h3,
+.k-num-item > div > .project__text { width: 100%; max-width: none; }
+.k-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gap); }   /* three 3:4 images */
+@media (max-width: 900px) { .k-row3 { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* ==========================================================
+   ROUND 6
+   ========================================================== */
+
+/* ---------- NAV: brand bigger than the links (same step as arrayofstars: ~20px vs ~12px), links on the right ---------- */
+@media (min-width: 701px) {
+  .nav {
+    justify-content: flex-end;
+    padding-right: calc(var(--hud-inset-x) + 1rem);
+  }
+
+  .nav__brand {
+    font-size: 1.25rem;
+  }
+
+  .nav__link {
+    font-size: 0.75rem;
+  }
+
+  /* thin stroke around the links: one long rectangle cut into 3 pieces */
+  .nav__link {
+    margin: 0;
+    padding: 0.55rem 1.3rem;
+    border: 0.5px solid rgba(224, 255, 240, 0.45);
+    /* stroke thickness / colour */
+  }
+
+  .nav__link+.nav__link {
+    border-left: 0;
+  }
+
+  /* neighbours share one divider */
+  .nav__brand+.nav__link {
+    border-radius: 6px 0 0 6px;
+  }
+
+  .nav__link:last-of-type {
+    border-radius: 0 6px 6px 0;
+  }
+}
+/* ---------- MOBILE MENU (menu.js): burger + full-screen overlay ---------- */
+.nav__toggle,
+.menu {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .nav__link {
+    display: none;
+  }
+
+  /* the links move into the overlay */
+  .nav__brand span {
+    display: block;
+  }
+
+  /* name stacked: JUSTIN / LUKE */
+  .nav__brand {
+    font-size: 0.85rem;
+    text-shadow: 0 0 4px rgba(8, 8, 8, 0.32);
+  }
+
+  /* shadow 20% lighter on phones */
+  .nav__toggle {
+    display: block;
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--nav-text);
+    cursor: pointer;
+  }
+  .nav__toggle span {
+    position: absolute;
+    left: 13px;
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+    transition: transform 0.35s ease, top 0.35s ease;
+  }
+  .nav__toggle span:nth-child(1) { top: 18px; }
+  .nav__toggle span:nth-child(2) { top: 25px; }
+  .menu-open .nav__toggle span:nth-child(1) { top: 21px; transform: rotate(45deg); }
+  .menu-open .nav__toggle span:nth-child(2) { top: 21px; transform: rotate(-45deg); }
+  .menu-open .nav { z-index: 101; background: transparent; backdrop-filter: none; border-bottom-color: transparent; }
+  .menu-open { overflow: hidden; }
+
+  .menu {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: fixed;
+    inset: 0;
+    z-index: 100;                                    /* above the HUD and the page */
+    padding: 96px 2rem 2rem;
+    background: rgb(from var(--bg) r g b / 0.97);
+    backdrop-filter: blur(12px);
+    overscroll-behavior: contain;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+  }
+  .menu.is-open { opacity: 1; visibility: visible; transition: opacity 0.35s ease; }
+  .menu__links { display: flex; flex-direction: column; gap: 0.35rem; }
+  .menu__links a {
+    font-family: var(--hero-font);
+    font-size: 1.6rem;                               /* link size */
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s ease, transform 0.4s ease, color 0.3s ease;
+  }
+  .menu__links a:first-child { color: var(--nav-text); }
+  .menu.is-open .menu__links a { opacity: 1; transform: none; }
+  .menu.is-open .menu__links a:nth-child(2) { transition-delay: 0.05s; }
+  .menu.is-open .menu__links a:nth-child(3) { transition-delay: 0.1s; }
+  .menu.is-open .menu__links a:nth-child(4) { transition-delay: 0.15s; }
+  .menu__links a:hover, .menu__links a:active { color: var(--nav-accent); }
+  .menu__info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 1rem;
+    font-family: var(--font-ibm);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    color: var(--nav-text);
+  }
+  .menu__info > div { display: flex; flex-direction: column; }
+  .menu__info span { color: var(--text-muted); }
+}
+
+/* ---------- HERO TAGLINE on phones: bigger, 3 stacked lines, higher up (clear of the browser's bottom bar) ---------- */
+@media (max-width: 600px) {
+  .hero__tagline {
+    font-size: 10.5vw;                               /* raise for a bigger tagline */
+    line-height: 0.9;
+    bottom: 20vh;                                    /* fallback */
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 27svh);   /* distance from the bottom of the screen; raise to move it up */
+  }
+  .hero__tagline br { display: none; }
+  .hero__tagline span { display: block; }
+}
+
+/* ---------- footer buttons: simple colour fade only (the old "transition: all" was also animating the warp, which caused the glitching) ---------- */
+.button--inline {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.button--inline:hover {
+  transform: none;
+  border-color: var(--hud-accent);
+}
+
+.socials-footer__link {
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.socials-footer__link:hover {
+  transform: none;
+}
+
+.socials-footer__link svg {
+  transition: opacity 0.25s ease, fill 0.25s ease, color 0.25s ease;
+}
+
+/* ---------- warp: the noise layers swell and tilt with the scroll speed too ---------- */
+:root {
+  --warp-bg: 0.06;         /* how much the background noise swells while scrolling (0 = off) */
+  --warp-bg-tilt: 10deg;   /* how far it tilts at full scroll speed */
+}
+.project, .footer { overflow-x: clip; }           /* the enlarged noise layer must not add a sideways scrollbar */
+.project::before, .footer::before {
+  scale: calc(1 + var(--warp-bg) * max(var(--scroll-v, 0), calc(var(--scroll-v, 0) * -1)));
+  transform: perspective(var(--warp-perspective)) rotateX(calc(var(--scroll-v, 0) * var(--warp-bg-tilt) * -1));
+  will-change: transform, scale;
+}
+
+/* ---------- project images: show the WHOLE image inside its 1:1 / 3:4 / 4:3 box (no cropping) ----------
+   To crop to fill instead, set --image-fit: cover */
+.project { --image-fit: contain; }
+.project .project__hero img,
+.project .project__hero video,
+.project .project__tile img,
+.project .project__tile.k-img img { object-fit: var(--image-fit); }
+
+/* ---------- Vimeo video on Touch Echo: no border, autoplay + loop ---------- */
+.project { --video-width: min(100%, 44rem); --video-ratio: 1 / 1; }   /* size + shape of the video box */
+.k-video { display: flex; justify-content: center; }
+
+.k-video__wrap { width: var(--video-width); display: flex; flex-direction: column; }   /* holds the sound switch above the frame */
+.k-video__frame { width: 100%; aspect-ratio: var(--video-ratio); background: #000; border: 0; }
+.k-video__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+
+/* ==========================================================
+   ROUND 7
+   ========================================================== */
+
+/* ---------- optical polish + text opacity (everything except the hero) ----------
+   Body text 90%, headings 80%, so the texture shows through a little. Change the two numbers. */
+:root { --body-opacity: 0.9; --heading-opacity: 0.8; }
+main, footer {
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+:is(main, footer) :is(h1, h2, h3) { text-wrap: balance; }            /* even line lengths, no lonely last word */
+:is(main, footer) :is(p, li, dd) { text-wrap: pretty; }              /* avoids a single orphan word on the last line */
+:is(main, footer) :is(p, li, dd, dt) { --text-opacity: var(--body-opacity); opacity: var(--text-opacity); }
+:is(main, footer) :is(h1, h2, h3):not(.footer__title) { --text-opacity: var(--heading-opacity); opacity: var(--text-opacity); }
+
+/* ---------- about: label stays left, the text block moves right (like the old centred box) ---------- */
+.about { --about-offset: 30%; }                                       /* how far from the left the headline + columns start */
+.about__headline { margin-left: var(--about-offset); max-width: min(var(--about-headline-width), calc(100% - var(--about-offset))); }
+.about__cols { margin-left: var(--about-offset); grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: calc(100% - var(--about-offset)); }
+@media (max-width: 900px) {
+  .about__headline { margin-left: 0; max-width: none; }
+  .about__cols { margin-left: 0; max-width: none; grid-template-columns: 1fr; }
+}
+
+/* ---------- home project cards: uppercase descriptions ---------- */
+
+
+/* ---------- project pages ---------- */
+.project {
+  --project-gap: clamp(120px, 16vw, 280px);     /* empty space between sections (and above the first image / video) */
+  --k-space: var(--project-gap);
+  --tile-section-space: var(--project-gap);
+  --project-hero-ratio: 14 / 9;                 /* hero shape, measured from your reference screenshot (it is 1.56:1, a bit wider than 4:3) */
+  --project-hero-pos: 50% 50%;                  /* which part of the hero stays visible: e.g. 50% 30% */
+  --image-fit: cover;                           /* images fill their box (no bars). contain = show the whole image with bars */
+  --video-ratio: 1080 / 1214;                   /* the Vimeo video's real shape, so there are no black bars */
+  padding-bottom: var(--project-gap);
+}
+.project .project__hero img, .project .project__hero video { object-position: var(--project-hero-pos); }
+.project .project__tile--fit img { object-fit: contain; }   /* tiles you marked "--fit" keep showing the whole image */
+
+/* ---------- LIQUID warp: waves of stretch and drift on top of the lens (driven by warp.js) ---------- */
+:root {
+  --warp-liquid-shift: 22px;     /* how far elements slide sideways in the waves */
+  --warp-liquid-stretch: 0.07;   /* how much they stretch / squash (jelly) */
+  --warp-liquid-rot: 0.8deg;     /* slight wobble */
+}
+.warp {
+  scale:
+    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5))
+    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
+  translate:
+    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift))
+    calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
+  rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
+}
+.warp--media {
+  scale:
+    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5))
+    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
+  translate:
+    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift))
+    calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
+  rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
+}
+
+
+/* ==========================================================
+   ROUND 8
+   ========================================================== */
+
+/* ---------- DISCIPLINES (layout + sizes from your screenshot) ----------
+   Edit the words in index.html. Sizes: --disc-size (title), list width: --disc-width. */
+.disciplines {
+  --disc-size: clamp(2.6rem, 5.85vw, 7.5rem);     /* big titles */
+  --disc-width: min(64vw, 100%);                  /* how wide the list is */
+  --disc-line: rgba(224, 255, 240, 0.16);         /* hairlines between rows */
+  margin: clamp(80px, 14vw, 220px) 0;
+}
+.disciplines .about__label { margin-bottom: clamp(2rem, 5.6vw, 5.6rem); }
+.disciplines__list { width: var(--disc-width); border-top: 1px solid var(--disc-line); }
+.disc {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  align-items: baseline;
+  padding: 0.14em 0;
+  font-size: var(--disc-size);
+  line-height: 1;
+  border-bottom: 1px solid var(--disc-line);
+}
+.disc__num {
+  font-family: var(--font-ibm);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+.disc__title {
+  font-family: var(--hero-font);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+  opacity: var(--disc-o, 0.15);       /* set while scrolling by reveal.js: 30% at the edges, 90% at the middle of the screen */
+  transition: opacity 0.4s ease;
+}
+.disc__note {                                    /* small caption on the right, appears on hover */
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--disc-size) * 0.3);
+  font-family: var(--font-ibm);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.disc:hover .disc__title { opacity: 1; }   /* the row under the mouse lights up */
+.disc:hover .disc__note { opacity: 1; }
+@media (max-width: 700px) {
+  .disciplines { --disc-width: 100%; --disc-size: 8vw; }
+  .disc { grid-template-columns: 2.2rem 1fr; }
+  .disc__note { display: none; }
+}
+
+
+/* ==========================================================
+   ROUND 9
+   ========================================================== */
+
+/* ---------- "Next project" button at the end of each project page ---------- */
+.next-project-wrap { margin-top: var(--project-gap); text-align: center; }
+.next-project-wrap { grid-column: 1 / -1; }
+/* "Next project": starts filled, fades to the thin outline on hover (class button--inline gives the footer-button shape) */
+.next-project.button--inline {
+  background-color: var(--hud-accent);
+  color: var(--text);                               /* light text */
+  border: 1px solid var(--hud-accent);              /* keeps the thin 1px stroke */
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+}
+.next-project.button--inline:hover,
+.next-project.button--inline:focus-visible {
+  background-color: transparent;
+  color: var(--card-button);
+  border-color: var(--card-button);
+}
+
+
+/* ==========================================================
+   ROUND 10
+   ========================================================== */
+
+/* ---------- project cards: image rests at 85%, video comes in to 100%, rest of the window darkens like a soft vignette ---------- */
+.card__image { opacity: 0.85; }
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;                       /* over the page, under the nav and HUD */
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.4) 100%);   /* last number = how dark the edges get */
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+body:has(.card:hover)::after { opacity: 1; }
+
+/* ---------- "click and drag" hint: same mouse icon as the scroll hint, but the dot slides sideways ---------- */
+.micro__mouse--drag::after { top: 50%; margin-top: -1.5px; animation: micro-drag 1.8s ease-in-out infinite; }
+@keyframes micro-drag {
+  0%, 100% { transform: translateX(-3px); opacity: 1; }
+  50%      { transform: translateX(3px);  opacity: 0.6; }
+}
+
+/* ---------- sound switch above the videos (sound.js) ---------- */
+.k-sound {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-ibm);
+  font-size: var(--micro-size, 0.7rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hud-color);
+  transition: color 0.3s ease;
+}
+.k-sound:hover, .k-sound[aria-pressed="true"] { color: var(--accent); }
+.k-sound__icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.k-sound__waves { display: none; }
+.k-sound[aria-pressed="true"] .k-sound__waves { display: inline; }
+.k-sound[aria-pressed="true"] .k-sound__mute  { display: none; }
+
+/* ---------- phones: the meta labels (dt) at 90% ---------- */
+@media (max-width: 700px) {
+  .project .project__meta dt { color: var(--text); --text-opacity: 0.9; }
+}
+
+
+/* ==========================================================
+   ROUND 11
+   ========================================================== */
+
+/* ---------- micrograph positions come from the --micro-... values at the top of .hero__micro ---------- */
+.micro--list   { --x: var(--micro-list-x);   --y: var(--micro-list-y); }
+.micro--scroll { --x: var(--micro-scroll-x); --y: var(--micro-scroll-y); }
+.micro--drag   { --x: var(--micro-drag-x);   --y: var(--micro-drag-y); }      /* after --scroll so it wins */
+
+/* ---------- scroll hint icon: two thin down-arrows that ripple downward ---------- */
+.micro__arrows { display: flex; flex-direction: column; align-items: center; width: 14px; height: 22px; flex: none; }
+.micro__arrows i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin-top: -2px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0;
+  animation: micro-arrow 1.6s ease-in-out infinite;
+}
+.micro__arrows i:nth-child(2) { animation-delay: 0.25s; }     /* second arrow follows the first */
+@keyframes micro-arrow {
+  0%   { opacity: 0; translate: 0 -4px; }
+  45%  { opacity: 1; }
+  100% { opacity: 0; translate: 0 5px; }
+}
+
+/* ---------- footer: Instagram icon drawn bigger so it matches X and LinkedIn ---------- */
+.socials-footer__link svg.icon-stroke { scale: 1.28; stroke-width: 1.6; }
+
+/* ---------- phones: "Get in Touch" lines sit close together ---------- */
+@media (max-width: 700px) {
+  .footer__title { line-height: 1; }      /* raise for a bigger gap between the two lines */
+}
+
+
+/* ===== ROUND 15: project page additions (Touch Echo / Signal Drift write-ups) =====
+   --16x9 modifiers show 16:9 screenshots without cropping them to 4:3.
+   .k-steps = numbered process list on Signal Drift. .k-sources = small citation list. .k-cta = link button under text. */
+.k-pair--16x9 .project__tile.k-img img {
+  aspect-ratio: 16 / 9;
+}
+
+.project .project__tile--16x9 img {
+  aspect-ratio: 16 / 9;
+}
+
+.project__grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 700px) {
+  .project__grid--3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.k-steps {
+  list-style: none;
+  margin: 1.5rem 0 2rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--grid-gap);
+  counter-reset: step;
+}
+
+.k-steps li {
+  counter-increment: step;
+  border-top: 1px solid var(--hr-line);
+  padding-top: 1rem;
+}
+
+.k-steps li::before {
+  content: "0" counter(step);
+  display: block;
+  margin-bottom: .5rem;
+  font-family: var(--font-mono, inherit);
+  opacity: .6;
+}
+
+.k-steps .project__text {
+  max-width: none;
+}
+
+@media (max-width: 700px) {
+  .k-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.k-sources {
+  border-top: 1px solid var(--hr-line);
+  padding-top: 1.25rem;
+}
+
+.k-sources__list {
+  list-style: none;
+  margin: .75rem 0 0;
+  padding: 0;
+  columns: 2 22rem;
+  column-gap: var(--grid-gap);
+  font-size: .8rem;
+  line-height: 1.5;
+  opacity: .75;
+  font-family: var(--font-ibm, inherit);
+}
+
+.k-sources__list li {
+  break-inside: avoid;
+  margin-bottom: .35rem;
+}
+
+.k-cta {
+  margin-top: 1.5rem;
+}
