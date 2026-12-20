@@ -345,9 +345,9 @@
 
 
   /* Background noise */
-  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E");
   --noise-size: 240px;         /* the tile repeats at this size */
-  --noise-opacity: 0.5;          /* 0 = off, 1 = as strong as the tile itself (the tile is already 40%) */
+  --noise-opacity: 0.95;          /* 0 = off, 1 = as strong as the tile itself (the tile is already 40%) */
   --noise-blend: hard-light;      /* try: overlay, soft-light, multiply, screen, normal */
   /* 3D shape (read by main.js)
   --shape-color: #2CF8FF;
@@ -399,11 +399,11 @@
 /* 3D shape (read by main.js) */
   --shape-style: glass;
   --shape-opacity: 0.3;
-  --warp-strength: 1;
-  --warp-radius: 0.3;
+  --warp-strength: 0.7;
+  --warp-radius: 0.75;
   --spin-speed: 0.01;
 
-    /* hover displacement */
+    /* hover displacement pointcloud*/
   --warp-ripple: 9;       /* ripple density: higher = more, tighter rings */
   --warp-speed: 0.5;        /* how fast the ripples travel */
   --warp-pulse: 1;      /* 0 = one smooth bulge, 1 = strong rippling */
@@ -441,9 +441,9 @@
   /* ---------- SCROLL WARP (every page) ---------- */
   --warp-tilt: 11deg;        /* images: how far the top/bottom edges tilt while scrolling */
   --warp-stretch: 0.4;      /* images: how much they stretch */
-  --warp-text-shift: 10px;   /* text: how far it slides while scrolling */
+  --warp-text-shift: 5px;   /* text: how far it slides while scrolling */
   --warp-text-stretch: 0.1; /* text: how much it stretches */
-  --warp-perspective: 500px; /* lower = more dramatic 3D tilt */
+  --warp-perspective: 900px; /* lower = more dramatic 3D tilt */
   --warp-lens: 0.10;         /* page-wide lens: permanent edge bend at rest (0 = flat until you scroll) */
   --warp-gain: 0.0;          /* extra bend while scrolling */
   --warp-pull: 0;          /* how much elements near the edges shrink */
@@ -2038,38 +2038,78 @@ hr {
     visibility: hidden;
     transition: opacity 0.35s ease, visibility 0s linear 0.35s;
   }
-  .menu.is-open { opacity: 1; visibility: visible; transition: opacity 0.35s ease; }
-  .menu__links { display: flex; flex-direction: column; gap: 0.35rem; }
-  .menu__links a {
-    font-family: var(--hero-font);
-    font-size: 1.6rem;                               /* link size */
-    text-transform: uppercase;
-    color: var(--text-muted);
-    opacity: 0;
-    transform: translateY(10px);
-    transition: opacity 0.4s ease, transform 0.4s ease, color 0.3s ease;
-  }
-  .menu__links a:first-child { color: var(--nav-text); }
-  .menu.is-open .menu__links a { opacity: 1; transform: none; }
-  .menu.is-open .menu__links a:nth-child(2) { transition-delay: 0.05s; }
-  .menu.is-open .menu__links a:nth-child(3) { transition-delay: 0.1s; }
-  .menu.is-open .menu__links a:nth-child(4) { transition-delay: 0.15s; }
-  .menu__links a:hover, .menu__links a:active { color: var(--nav-accent); }
-  .menu__info {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem 1rem;
-    font-family: var(--font-ibm);
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    line-height: 1.6;
-    color: var(--nav-text);
-  }
-  .menu__info > div { display: flex; flex-direction: column; }
-  .menu__info span { color: var(--text-muted); }
-}
-
+    .menu.is-open {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.35s ease;
+    }
+  
+    .menu__links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      align-items: flex-end;
+    }
+  
+    .menu__links a {
+      font-family: var(--font-ibm);
+      font-weight: 700;
+      font-size: 1.6rem;
+      /* link size */
+      text-transform: uppercase;
+      color: var(--text-muted);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s ease, transform 0.4s ease, color 0.3s ease;
+    }
+  
+    .menu__links a:first-child {
+      color: var(--nav-text);
+    }
+  
+    .menu.is-open .menu__links a {
+      opacity: 1;
+      transform: none;
+    }
+  
+    .menu.is-open .menu__links a:nth-child(2) {
+      transition-delay: 0.05s;
+    }
+  
+    .menu.is-open .menu__links a:nth-child(3) {
+      transition-delay: 0.1s;
+    }
+  
+    .menu.is-open .menu__links a:nth-child(4) {
+      transition-delay: 0.15s;
+    }
+  
+    .menu__links a:hover,
+    .menu__links a:active {
+      color: var(--nav-accent);
+    }
+  
+    .menu__info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem 1rem;
+      font-family: var(--font-ibm);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.6;
+      color: var(--nav-text);
+    }
+  
+    .menu__info>div {
+      display: flex;
+      flex-direction: column;
+    }
+  
+    .menu__info span {
+      color: var(--text-muted);
+    }
+    }
 /* ---------- HERO TAGLINE on phones: bigger, 3 stacked lines, higher up (clear of the browser's bottom bar) ---------- */
 @media (max-width: 600px) {
   .hero__tagline {
@@ -2458,4 +2498,37 @@ body:has(.card:hover)::after { opacity: 1; }
 
 .k-cta {
   margin-top: 1.5rem;
+}
+
+
+/* ==========================================================
+   ROUND 11
+   ========================================================== */
+
+/* ---------- desktop: home sections clear the ruler, same space on the left and right ----------
+   Raise/lower this one value to move the content in or out. The ruler itself is untouched. */
+:root { --home-inset-x: max(4.5rem, 5vw); }
+@media (min-width: 701px) {
+  .about > .container,
+  .disciplines > .container,
+  .work > .container {
+    padding-left: var(--home-inset-x);
+    padding-right: var(--home-inset-x);
+  }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+  /* hide every hero micrograph (name/intro included) */
+  .hero__micro { display: none; }
+
+  /* project page title: scales with the screen so the longest word fits (DAYFORCE is the widest, so it gets a slightly smaller size) */
+  .project .project__title { font-size: 12vw; }
+  .project .project__title--long { font-size: 10.5vw; }
+
+  /* nav brand (JUSTIN / LUKE): 25% bigger than the old 0.85rem */
+  .nav__brand { font-size: 1.0625rem; }
+
+  /* home cards start at full opacity (no hover on phones) */
+  .card__image { opacity: 1; }
 }

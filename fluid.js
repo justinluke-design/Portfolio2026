@@ -7,18 +7,20 @@
   // ---------- SETTINGS ----------
   const SETTINGS = {
     resolution: 0.5,                    // render size vs screen (0.5 = half size: soft look, much faster)
-    opacity: 0.55,                      // overall strength of the effect (0 = invisible, 1 = full)
+    opacity: 0.1,                      // overall strength of the effect (0 = invisible, 1 = full)
     tint: [0.88, 1.0, 0.94],            // colour of the highlights (r, g, b, 0 to 1): your mint
     swirl: 1.0,                         // how strongly the shapes fold into each other
     scrollStretch: 2.2,                 // how much scrolling stretches the liquid
     cursorPull: 0.9,                    // how much the cursor drags the liquid
     drift: 0.03,                        // speed of the slow idle movement
+    blend: 'hard-light',                    // how it mixes with the page, like the grain: try screen, soft-light, overlay, hard-light, plus-lighter
+    layer: 2,                           // 2 = over the page content, under the nav + HUD (set -1 to put it back behind the page)
   };
   const TRAIL = 8;                      // points in the cursor smear
 
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mix-blend-mode:screen;';
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:' + SETTINGS.layer + ';pointer-events:none;mix-blend-mode:' + SETTINGS.blend + ';';
   document.body.prepend(canvas);
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!gl) { canvas.remove(); return; }
