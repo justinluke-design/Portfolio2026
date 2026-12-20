@@ -35,8 +35,30 @@
   const root = document.documentElement;
   const cs = getComputedStyle(root);
   const num = (name, d) => { const v = parseFloat(cs.getPropertyValue(name)); return Number.isNaN(v) ? d : v; };
-  const LENS = num('--warp-lens', 0.12);
-  const GAIN = num('--warp-gain', 0.6);
+
+  // ===== MOBILE: every scroll-warp value below is multiplied by this on phones (<= 700px wide) =====
+  // It scales whatever you set in style.css, so desktop and mobile stay linked: change a desktop value and mobile follows at this fraction.
+  // 0.5 = half strength on phones, 1 = same as desktop. (--warp-perspective is left alone: it's a camera distance, not a strength.)
+  const MOBILE_FACTOR = 0.5;
+  const MOBILE_VARS = ['--warp-tilt', '--warp-stretch', '--warp-text-shift', '--warp-text-stretch',
+    '--warp-lens', '--warp-gain', '--warp-pull', '--warp-shift',
+    '--warp-liquid-shift', '--warp-liquid-stretch', '--warp-liquid-rot',
+    '--warp-bg', '--warp-bg-tilt'];
+  const phone = window.matchMedia('(max-width: 700px)');
+  const original = {};                                       // the desktop values, read once from style.css
+  let LENS = 0.12, GAIN = 0.6;
+  function applyMobileScale() {
+    for (const name of MOBILE_VARS) {
+      if (!(name in original)) original[name] = cs.getPropertyValue(name).trim();
+      const m = original[name].match(/^(-?[\d.]+)([a-z%]*)$/i);     // number + unit, e.g. 11deg, 5px, 0.4
+      if (phone.matches && m) root.style.setProperty(name, (parseFloat(m[1]) * MOBILE_FACTOR) + m[2]);
+      else root.style.removeProperty(name);
+    }
+    LENS = num('--warp-lens', 0.12);
+    GAIN = num('--warp-gain', 0.6);
+  }
+  applyMobileScale();
+  phone.addEventListener('change', applyMobileScale);
 
   const state = { v: 0, e: 0 };   // v = scroll speed, e = liquid "energy" (rises fast, fades slowly)
   window.scrollWarp = state;                       // main.js reads this for the 3D hero
