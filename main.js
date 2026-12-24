@@ -141,8 +141,8 @@ const look = { tx: 0, ty: 0, x: 0, y: 0 };
 // ---------- Scroll camera: as the cover scrolls up the camera circles the shape and backs away ----------
 const SCROLL_CAM = {
   turn: Math.PI * 1.0,   // how far the camera circles round the shape by the end of the hero (Math.PI = half a lap, Math.PI * 2 = full lap)
-  zoomOut: 1.2,          // extra distance by the end of the hero (1.2 = ends 2.2x further away, 0 = no zoom out)
-  ease: 4,               // how smoothly it follows your scroll (higher = snappier)
+  zoomOut: 1.0,          // extra distance by the end of the hero (1.2 = ends 2.2x further away, 0 = no zoom out)
+  ease: 3,               // how smoothly it follows your scroll (higher = snappier)
 };
 let scrollCam = 0;                       // eased scroll progress, 0 at the top and 1 once the hero has scrolled away
 const _base = new THREE.Vector3();       // camera position before the scroll effect, restored after each frame
@@ -757,11 +757,11 @@ const focusBlurPass = new ShaderPass({
     tDiffuse: { value: null },
     aspect:   { value: 1 },
     maxBlur:  { value: 0.01 },  // blur at the very corners, as a fraction of screen height
-    inner:    { value: 0.2 },   // 0 = centre, 1 = corner. Everything inside this stays sharp
-    outer:    { value: 0.9 },    // distance at which the blur reaches full strength
-    lens:       { value: 0.25 },  // permanent bend toward the edges
+    inner:    { value: 0.1 },   // 0 = centre, 1 = corner. Everything inside this stays sharp
+    outer:    { value: 0.8 },    // distance at which the blur reaches full strength
+    lens:       { value: 0.35 },  // permanent bend toward the edges
     scrollV:    { value: 0 },     // scroll speed, set from the loop below
-    scrollGain: { value: 1.2 },   // how much scrolling adds to the bend
+    scrollGain: { value: 0.4 },   // how much scrolling adds to the bend
   },
   vertexShader: `
     varying vec2 vUv;
@@ -779,7 +779,7 @@ const focusBlurPass = new ShaderPass({
       float r2 = dot(p, p);
       float bend = lens + abs(scrollV) * scrollGain;
       vec2 uv = 0.5 + c * (1.0 - bend * r2);         // pulls the edges in
-      uv.y -= scrollV * c.y * abs(c.y) * 0.25;       // top and bottom stretch in the scroll direction
+      uv.y -= scrollV * c.y * abs(c.y) * 0.35;       // top and bottom stretch in the scroll direction
       float d = length(p) / (0.5 * length(vec2(aspect, 1.0)));
       float k = smoothstep(inner, outer, d);
       vec2 off = vec2(1.0 / aspect, 1.0) * maxBlur * k * (1.0 + abs(scrollV));

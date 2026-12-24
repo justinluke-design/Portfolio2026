@@ -26,9 +26,9 @@
     '.disciplines__list',                                   // the disciplines list moves as one block
   ];
   const SCROLL_FULL = 250;   // pixels per second of scrolling that counts as "full speed"
-  const SMOOTH = 7;           // higher = reacts and settles faster
+  const SMOOTH = 20;           // higher = reacts and settles faster
   const LIQ_SPEED = 2.2;      // how fast the liquid ripples travel through the page (higher = faster)
-  const LIQ_SETTLE = 3;       // how quickly the wobble dies away after you stop scrolling (lower = longer, more jelly-like)
+  const LIQ_SETTLE = 40;       // how quickly the wobble dies away after you stop scrolling (lower = longer, more jelly-like)
   // ============================================
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

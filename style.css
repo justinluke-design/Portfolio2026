@@ -439,15 +439,23 @@
   --line-reach: 2;         /* longest link allowed (multiple of the average dot spacing) */
 
   /* ---------- SCROLL WARP (every page) ---------- */
-  --warp-tilt: 11deg;        /* images: how far the top/bottom edges tilt while scrolling */
-  --warp-stretch: 0.4;      /* images: how much they stretch */
-  --warp-text-shift: 5px;   /* text: how far it slides while scrolling */
-  --warp-text-stretch: 0.1; /* text: how much it stretches */
-  --warp-perspective: 900px; /* lower = more dramatic 3D tilt */
-  --warp-lens: 0.10;         /* page-wide lens: permanent edge bend at rest (0 = flat until you scroll) */
-  --warp-gain: 0.0;          /* extra bend while scrolling */
-  --warp-pull: 0;          /* how much elements near the edges shrink */
+  --warp-tilt: 3deg;        /* images: how far the top/bottom edges tilt while scrolling */
+  --warp-stretch: 0.04;      /* images: how much they stretch */
+  --warp-text-shift: 3px;   /* text: how far it slides while scrolling */
+  --warp-text-stretch: 0.01; /* text: how much it stretches */
+  --warp-perspective: 1000px; /* lower = more dramatic 3D tilt */
+  --warp-lens: 0.05;         /* page-wide lens: permanent edge bend at rest (0 = flat until you scroll) */
+  --warp-gain: 0.1;          /* extra bend while scrolling */
+  --warp-pull: 0.1;          /* how much elements near the edges shrink */
   --warp-shift: 1px;        /* how far elements near the edges are pulled toward the centre */
+
+  /* this is the scroll effect stuff */
+  --warp-liquid-shift: 2px;     /* how far elements slide sideways in the waves */
+  --warp-liquid-stretch: 0.01;   /* how much they stretch / squash (jelly) */
+  --warp-liquid-rot: 0.1deg;     /* slight wobble */
+
+  --warp-bg: 0.01;         /* how much the background noise swells while scrolling (0 = off) */
+  --warp-bg-tilt: 3deg;   /* how far it tilts at full scroll speed */
 
   
   --shape-color: #d4fff9;
@@ -545,16 +553,18 @@ h2  {
   letter-spacing: 0.05em;
   padding: 0.3rem 0.3rem;
   margin: 0 0.5rem;
-  /* border: 1px solid #dad5d4; */
-  text-transform: uppercase;       /* no uppercase */
+  text-transform: uppercase;
+  background-color: transparent;
   color: var(--nav-text);
   text-align: center;
-  transition: color 0.8s ease;
+  transition: all 0.8s ease;
   text-shadow: 0 0 4px rgba(8, 8, 8, 0.4);
 }
 
 .nav__link:hover {
-  color: var(--nav-accent);
+  color: #3c3c3c;
+  background-color: var(--nav-accent);
+  text-shadow: none;
 
 }
 
@@ -576,10 +586,10 @@ body {
 }
 
 .cover {
-  background-color: rgb(from var(--bg) r g b / 0.75);
-  background-image:
+  background-color: rgb(from var(--bg) r g b / 0.0);
+ /* background-image:
     linear-gradient(to right, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness)),
-    linear-gradient(to bottom, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness));
+    linear-gradient(to bottom, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness)); */
   background-size: var(--grid-size) var(--grid-size);
   /* filter: url(#grain-displace); */
   position: relative;
@@ -587,9 +597,9 @@ body {
   z-index: 1;
   /* above the hero */
  /* border-top-left-radius: var(--cover-radius);
-  border-top-right-radius: var(--cover-radius); */
+  border-top-right-radius: var(--cover-radius);
   box-shadow: 0 -14px 40px rgba(58, 47, 43, 0.1);
-  /* soft shadow so the edge reads as a lifted sheet */
+  soft shadow so the edge reads as a lifted sheet */
   backdrop-filter: blur(5px);
 }
 
@@ -1387,6 +1397,15 @@ hr {
 }
 .js [data-rv="decode"].is-in { opacity: var(--text-opacity, 1); filter: none; }
 
+.js .nav__link[data-rv="decode"] {
+  transition:
+    color 0.8s ease,
+    background-color 0.8s ease,
+    text-shadow 0.8s ease,
+    opacity 0.35s ease var(--rv-delay, 0ms),
+    filter 0.7s ease var(--rv-delay, 0ms);
+}
+
 /* images: scan-wipe plus a bright, blurred "powering on" flash that settles */
 .js [data-rv="clip"] img {
   filter: brightness(1.8) saturate(0.2) blur(8px);
@@ -2144,13 +2163,15 @@ hr {
   transition: opacity 0.25s ease, fill 0.25s ease, color 0.25s ease;
 }
 
-/* ---------- warp: the noise layers swell and tilt with the scroll speed too ---------- */
-:root {
-  --warp-bg: 0.06;         /* how much the background noise swells while scrolling (0 = off) */
-  --warp-bg-tilt: 10deg;   /* how far it tilts at full scroll speed */
+
+.project,
+.footer {
+  overflow-x: clip;
 }
-.project, .footer { overflow-x: clip; }           /* the enlarged noise layer must not add a sideways scrollbar */
-.project::before, .footer::before {
+
+/* the enlarged noise layer must not add a sideways scrollbar */
+.project::before,
+.footer::before {
   scale: calc(1 + var(--warp-bg) * max(var(--scroll-v, 0), calc(var(--scroll-v, 0) * -1)));
   transform: perspective(var(--warp-perspective)) rotateX(calc(var(--scroll-v, 0) * var(--warp-bg-tilt) * -1));
   will-change: transform, scale;
@@ -2218,31 +2239,22 @@ main, footer {
 .project .project__hero img, .project .project__hero video { object-position: var(--project-hero-pos); }
 .project .project__tile--fit img { object-fit: contain; }   /* tiles you marked "--fit" keep showing the whole image */
 
-/* ---------- LIQUID warp: waves of stretch and drift on top of the lens (driven by warp.js) ---------- */
-:root {
-  --warp-liquid-shift: 22px;     /* how far elements slide sideways in the waves */
-  --warp-liquid-stretch: 0.07;   /* how much they stretch / squash (jelly) */
-  --warp-liquid-rot: 0.8deg;     /* slight wobble */
-}
+
 .warp {
   scale:
-    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5))
-    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
+    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5)) calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
   translate:
-    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift))
-    calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
-  rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
-}
-.warp--media {
-  scale:
-    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5))
-    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
-  translate:
-    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift))
-    calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
+    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift)) calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
   rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
 }
 
+.warp--media {
+  scale:
+    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5)) calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
+  translate:
+    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift)) calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
+  rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
+}
 
 /* ==========================================================
    ROUND 8
@@ -2251,13 +2263,20 @@ main, footer {
 /* ---------- DISCIPLINES (layout + sizes from your screenshot) ----------
    Edit the words in index.html. Sizes: --disc-size (title), list width: --disc-width. */
 .disciplines {
-  --disc-size: clamp(2.6rem, 5.85vw, 7.5rem);     /* big titles */
-  --disc-width: min(64vw, 100%);                  /* how wide the list is */
+  --disc-size: clamp(1.5rem, 4.15vw, 6.5rem);     /* big titles */
+  --disc-width: min(64vw, 60%);                  /* how wide the list is */
   --disc-line: rgba(224, 255, 240, 0.16);         /* hairlines between rows */
   margin: clamp(80px, 14vw, 220px) 0;
 }
-.disciplines .about__label { margin-bottom: clamp(2rem, 5.6vw, 5.6rem); }
-.disciplines__list { width: var(--disc-width); border-top: 1px solid var(--disc-line); }
+.disciplines .about__label {
+  margin-bottom: clamp(2rem, 5.6vw, 5.6rem);
+}
+
+.disciplines__list {
+  width: var(--disc-width);
+  border-top: 1px solid var(--disc-line);
+}
+
 .disc {
   position: relative;
   display: grid;
@@ -2268,22 +2287,27 @@ main, footer {
   line-height: 1;
   border-bottom: 1px solid var(--disc-line);
 }
+
 .disc__num {
   font-family: var(--font-ibm);
   font-size: 0.7rem;
   letter-spacing: 0.02em;
   color: var(--text-muted);
 }
+
 .disc__title {
   font-family: var(--hero-font);
   font-weight: 700;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--text-subtitle);
-  opacity: var(--disc-o, 0.15);       /* set while scrolling by reveal.js: 30% at the edges, 90% at the middle of the screen */
+  opacity: var(--disc-o, 0.15);
+  /* set while scrolling by reveal.js: 30% at the edges, 90% at the middle of the screen */
   transition: opacity 0.4s ease;
 }
-.disc__note {                                    /* small caption on the right, appears on hover */
+
+.disc__note {
+  /* small caption on the right, appears on hover */
   position: absolute;
   right: 0;
   bottom: calc(var(--disc-size) * 0.3);
@@ -2295,12 +2319,29 @@ main, footer {
   opacity: 0;
   transition: opacity 0.4s ease;
 }
-.disc:hover .disc__title { opacity: 1; }   /* the row under the mouse lights up */
-.disc:hover .disc__note { opacity: 1; }
+/*
+.disc:hover .disc__title {
+  opacity: 0;
+}
+*/
+/* the row under the mouse lights up 
+.disc:hover .disc__note {
+  opacity: 0;
+}
+*/
 @media (max-width: 700px) {
-  .disciplines { --disc-width: 100%; --disc-size: 8vw; }
-  .disc { grid-template-columns: 2.2rem 1fr; }
-  .disc__note { display: none; }
+  .disciplines {
+    --disc-width: 100%;
+    --disc-size: 8vw;
+  }
+
+  .disc {
+    grid-template-columns: 2.2rem 1fr;
+  }
+
+  .disc__note {
+    display: none;
+  }
 }
 
 
@@ -2532,3 +2573,67 @@ body:has(.card:hover)::after { opacity: 1; }
   /* home cards start at full opacity (no hover on phones) */
   .card__image { opacity: 1; }
 }
+
+/* ---------- LIGHT MODE: inverts every colour ---------- */
+html.light { filter: invert(1); background: var(--bg); }
+html.light :is(img, video, iframe):not(.hud *) { filter: invert(1) !important; }   /* flips photos back */
+
+.theme-toggle {
+  position: absolute;                 /* left position is set in menu.js, beside the name */
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nav-text);
+  font: 700 0.65rem var(--font-ibm);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.theme-toggle__track {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  border: 1px solid rgba(224, 255, 240, 0.45);
+  border-radius: 6px;                 /* track corners */
+}
+.theme-toggle__track::before {        /* the knob */
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;                 /* knob corners */
+  background: var(--nav-text);
+  transition: transform 0.25s ease;
+}
+.theme-toggle[data-on="true"] .theme-toggle__track::before { transform: translateX(20px); }
+.theme-toggle::after { content: ''; position: absolute; inset: -11px -4px; }   /* bigger tap area on phones */
+
+/* ---------- light mode: darker text (values are brighter here because the page is inverted) ---------- */
+html.light {
+  --text: #E0FFF0;
+  --text-muted: #C4E8D6;
+  --hud-color: rgba(224, 255, 240, 0.75);
+  --hud-color-dots: rgba(224, 255, 240, 0.5);
+  --card-button: rgba(224, 255, 240, 0.75);
+}
+html.light .footer__copyright { color: #C4E8D6; }
+html.light .micro { opacity: 1; font-weight: 400; }
+html.light .micro__dim { opacity: 0.75; }
+html.light :is(main, footer) :is(p, li, dd, dt) { --text-opacity: 1; }
+
+/* ---------- light / dark change: a soft circle spreading from the centre ---------- */
+@property --theme-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) {
+  mask-image: radial-gradient(circle at center, #000 calc(var(--theme-r) - 30vmax), transparent var(--theme-r));
+  animation: theme-spread 1.6s ease-in-out both;      /* change 1.6s for faster / slower */
+}
+@keyframes theme-spread { from { --theme-r: 0px; } to { --theme-r: 105vmax; } }

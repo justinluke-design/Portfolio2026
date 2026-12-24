@@ -10,7 +10,7 @@
   document.documentElement.classList.add('has-cursor');      // hides the normal arrow (see style.css)
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const EASE = reduced ? 1 : 0.22;      // 1 = sticks to the mouse, lower = lazier trail
+  const EASE = reduced ? 1 : 0.9;      // 1 = sticks to the mouse, lower = lazier trail
   let x = -100, y = -100, tx = x, ty = y;
 
   window.addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; dot.classList.add('is-on'); }, { passive: true });

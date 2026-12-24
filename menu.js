@@ -20,6 +20,37 @@
   btn.innerHTML = '<span></span><span></span>';
   nav.appendChild(btn);
 
+    // light / dark switch
+  const sw = document.createElement('button');
+  sw.className = 'theme-toggle';
+  sw.type = 'button';
+  sw.innerHTML = '<span class="theme-toggle__track"></span><span class="theme-toggle__label"></span>';
+  const label = sw.querySelector('.theme-toggle__label');
+  const setLight = (on) => {
+    document.documentElement.classList.toggle('light', on);
+    sw.dataset.on = on;
+    label.textContent = on ? 'Light mode' : 'Dark mode';      // shows the mode you're in
+    sw.setAttribute('aria-label', on ? 'Light mode, switch to dark' : 'Dark mode, switch to light');
+    try { localStorage.setItem('theme', on ? 'light' : 'dark'); } catch {}
+  };
+  let saved;
+  try { saved = localStorage.getItem('theme'); } catch {}
+  setLight(saved === 'light');
+  sw.addEventListener('click', () => {
+    const on = !document.documentElement.classList.contains('light');
+    // browsers without view transitions, and reduced-motion visitors, switch instantly
+    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) setLight(on);
+    else document.startViewTransition(() => setLight(on));
+  });
+  nav.insertBefore(sw, btn);
+  // keep the switch just to the right of the name, whatever its width
+  if (brand) {
+    const place = () => { sw.style.left = (brand.offsetLeft + brand.offsetWidth + 16) + 'px'; };
+    new ResizeObserver(place).observe(brand);
+    window.addEventListener('resize', place);
+    place();
+  }
+
   // full-screen overlay: links on top, small contact info at the bottom (edit the text/links here)
   const menu = document.createElement('div');
   menu.className = 'menu';
