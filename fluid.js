@@ -1,20 +1,25 @@
 /* fluid.js: a liquid, smoky background that sits behind the page.
    It swirls slowly, stretches when you scroll, and gets pulled and smeared by the cursor.
-   Tweak the numbers in SETTINGS. Delete the <script src="fluid.js"> line in index.html to remove it. */
+   Tweak the --fluid-... values in style.css. Delete the <script src="fluid.js"> line in index.html to remove it. */
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // ---------- SETTINGS ----------
+  // these come from the --fluid-... values in style.css (:root, "Fluid background" block); the numbers here are only fallbacks
+  const css = getComputedStyle(document.documentElement);
+  const cssStr = (n) => css.getPropertyValue(n).trim();
+  const cssNum = (n, d) => { const v = parseFloat(cssStr(n)); return Number.isNaN(v) ? d : v; };
+  const cssTint = (n, d) => { const v = cssStr(n).split(/[\s,]+/).map(parseFloat); return v.length === 3 && v.every((x) => !Number.isNaN(x)) ? v : d; };
   const SETTINGS = {
-    resolution: 0.5,                    // render size vs screen (0.5 = half size: soft look, much faster)
-    opacity: 0.1,                      // overall strength of the effect (0 = invisible, 1 = full)
-    tint: [0.88, 1.0, 0.94],            // colour of the highlights (r, g, b, 0 to 1): your mint
-    swirl: 1.0,                         // how strongly the shapes fold into each other
-    scrollStretch: 2.2,                 // how much scrolling stretches the liquid
-    cursorPull: 0.9,                    // how much the cursor drags the liquid
-    drift: 0.03,                        // speed of the slow idle movement
-    blend: 'hard-light',                    // how it mixes with the page, like the grain: try screen, soft-light, overlay, hard-light, plus-lighter
-    layer: 2,                           // 2 = over the page content, under the nav + HUD (set -1 to put it back behind the page)
+    resolution: cssNum('--fluid-resolution', 0.5),          // render size vs screen (0.5 = half size: soft look, much faster)
+    opacity: cssNum('--fluid-opacity', 0.01),               // overall strength of the effect (0 = invisible, 1 = full)
+    tint: cssTint('--fluid-tint', [0.88, 1.0, 0.94]),       // colour of the highlights (r, g, b, 0 to 1)
+    swirl: cssNum('--fluid-swirl', 1.0),                    // how strongly the shapes fold into each other
+    scrollStretch: cssNum('--fluid-scroll-stretch', 2.2),   // how much scrolling stretches the liquid
+    cursorPull: cssNum('--fluid-cursor-pull', 0.9),         // how much the cursor drags the liquid
+    drift: cssNum('--fluid-drift', 0.03),                   // speed of the slow idle movement
+    blend: cssStr('--fluid-blend') || 'hard-light',         // how it mixes with the page
+    layer: cssNum('--fluid-layer', 2),                      // 2 = over the page content, under the nav + HUD (-1 = behind the page)
   };
   const TRAIL = 8;                      // points in the cursor smear
 

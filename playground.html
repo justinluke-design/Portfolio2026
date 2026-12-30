@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="reveal.js"></script>
+  <script src="hud.js" defer></script>
+  <script src="cursor.js" defer></script>
+  <script src="menu.js" defer></script>
+  <!-- warp.js is left out on purpose: no per-image warp on this page -->
+  <title>Playground — Justin Luke</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://use.typekit.net/cwl8vhc.css">   <!-- same font kit as index.html -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">   <!-- brand (Justin Luke) font -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+<body class="project-page">
+
+  <nav class="nav">
+    <a class="nav__brand" href="index.html#home" aria-label="Justin Luke, home"><span>Justin</span><span>Luke</span></a>
+    <a class="nav__link" href="index.html#work">Work</a>
+    <a class="nav__link" href="index.html#about">About</a>
+    <a class="nav__link" href="playground.html" aria-current="page">Playground</a>
+    <a class="nav__link" href="index.html#contact">Contact</a>
+  </nav>
+
+  <!-- IMAGES LAYER: only the grid. This is the part that bends and fades at the top and bottom. -->
+  <div class="pg-stage pg-stage--images">
+    <!-- the grid: copy a <figure class="pg__tile"> line to add a piece (images or muted videos both work) -->
+    <section class="pg__grid">
+      <figure class="pg__tile"><img src="images/signal-drift/sd-07-blue-cubes.jpg" alt="Signal Drift, blue cubes" width="1360" height="913" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><video src="video/TouchEcho.mp4" poster="images/touch-echo/TouchEcho.png" muted loop playsinline preload="none" width="16" height="9" aria-label="Touch Echo"></video></figure>
+      <figure class="pg__tile"><img src="images/touch-echo/te-03-build-hands.jpg" alt="Touch Echo, building with hands" width="900" height="1600" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/signal-drift/sd-05-nodes.jpg" alt="Signal Drift, node network" width="1600" height="803" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/pucker-up/202406 Pucker Up-103.jpg" alt="Pucker Up!" width="667" height="1000" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/dayforce/Asset 2-100.jpg" alt="Dayforce brand" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/touch-echo/te-06-landmarks.jpg" alt="Touch Echo, hand landmarks" width="1600" height="555" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/signal-drift/sd-03-storyboard.jpg" alt="Signal Drift, storyboard" width="1600" height="1200" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/touch-echo/te-11-visual.jpg" alt="Touch Echo, visual" width="900" height="1600" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/signal-drift/sd-09-meters.jpg" alt="Signal Drift, meters" width="980" height="470" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><video src="video/SignalDrift.mp4" poster="images/signal-drift/SignalDrift.png" muted loop playsinline preload="none" width="16" height="9" aria-label="Signal Drift"></video></figure>
+      <figure class="pg__tile"><img src="images/touch-echo/te-05-ui-sketch.jpg" alt="Touch Echo, UI sketch" width="1600" height="1200" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/pucker-up/202406 Pucker Up-19 (1).jpg" alt="Pucker Up!" width="667" height="1000" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/signal-drift/sd-10-hole.jpg" alt="Signal Drift, the hole" width="1280" height="720" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/dayforce/dayforce-04.jpg" alt="Dayforce" width="1280" height="720" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/touch-echo/te-12-touchdesigner.jpg" alt="Touch Echo, TouchDesigner" width="1600" height="739" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/signal-drift/sd-01-posters.jpg" alt="Signal Drift, posters" width="1599" height="1066" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/touch-echo/te-02-installation.jpg" alt="Touch Echo, installation" width="1600" height="900" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/dayforce/Asset 4-100.jpg" alt="Dayforce brand" width="1920" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="pg__tile"><img src="images/signal-drift/sd-12-found.jpg" alt="Signal Drift, found" width="1280" height="720" loading="lazy" decoding="async"></figure>
+    </section>
+  </div>
+
+  <!-- TEXT LAYER: title, caption and footer. Flat, never bent. The nav and HUD sit above both layers. -->
+  <div class="pg-stage pg-stage--text">
+    <div class="pg-scroll">
+      <main class="pg">
+        <section class="pg__intro" id="overview">
+          <p class="pg__label">[Playground]</p>
+          <h1 class="pg__title">Playground</h1>
+          <p class="pg__text">Hobby projects, experiments and things in progress.</p>
+        </section>
+
+        <div class="pg__slot" id="gallery"></div>   <!-- the grid's space: the grid itself is in the images layer below -->
+      </main>
+
+      <footer class="footer" id="contact">
+        <div class="container">
+          <div class="footer__content-wrapper">
+            <h2 class="footer__title">Get in Touch</h2>
+            <div class="footer__links">
+              <a href="mailto:justin95luke@gmail.com" class="button--inline">Email Me</a>
+              <a href="index.html#work" class="button--inline">View My Work</a>
+            </div>
+            <nav class="socials-footer" aria-label="Social links">
+              <a href="https://x.com/justinnnluke" target="_blank" rel="noopener" class="socials-footer__link">
+                <svg aria-label="X" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+              </a>
+              <a href="https://instagram.com/justinnn.luke" target="_blank" rel="noopener" class="socials-footer__link">
+                <svg class="icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/></svg>
+              </a>
+              <a href="https://www.linkedin.com/in/justinlukedesign/" alt="LinkedIn" target="_blank" rel="noopener" class="socials-footer__link"
+                aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853
+                     0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 
+                     1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 
+                     7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 
+                     1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 
+                     13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 
+                     23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774
+                      23.2 0 22.222 0h.003z" />
+                </svg>
+              </a>
+            </nav>
+            <p2 class="footer__copyright">© Justin Luke · 2026</p2>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="pg-spacer" aria-hidden="true"></div>   <!-- gives the window its scroll height, since the page itself is fixed -->
+
+  <!-- the shell warp: a displacement map pushes pixels outward at the top and bottom of the screen -->
+  <svg class="pg-svg" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="pg-shell" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feImage id="pg-shell-map" x="0" y="0" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap id="pg-shell-disp" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+  <script>
+    // smooth scrolling, same as the home page (no auto-scroll: it only moves when you scroll)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && window.Lenis) {
+      const lenis = new Lenis({ lerp: 0.08 });
+      window.lenis = lenis;
+      (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(0);
+    }
+
+    // nav goes solid after a little scrolling (same as the project pages)
+    const nav = document.querySelector('.nav');
+    const updateNav = () => nav.classList.toggle('is-scrolled', window.scrollY > 10);
+    addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+
+    // videos only play while they're on screen
+    const vio = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause();
+    }), { rootMargin: '100px' });
+    document.querySelectorAll('.pg__tile video').forEach((v) => vio.observe(v));
+  </script>
+
+  <script>
+    // ===== SHELL WARP (images only, like Photoshop's Shell Upper + Shell Lower) =====
+    // The images are always bent: the top and bottom of the screen flare outward, the middle stays true.
+    // Text is in its own layer and never bends. The fade at the edges is the mask in style.css (--pg-fade, PLAYGROUND PAGE section).
+    // Scrolling makes the bend a little stronger, then it eases back to the resting shape.
+    (() => {
+      const SHELL = {
+        base: 0.02,        // resting bend: how far the corners push out, as a share of screen width (0 = flat)
+        scroll: 0.06,      // extra bend at full scroll speed, added on top of base
+        curve: 2.7,        // how close to the top/bottom edges the bend starts (higher = only right at the edges)
+        fullSpeed: 2200,   // scroll speed (px per second) that counts as full strength
+        ease: 5,           // how fast the extra bend reacts and settles (higher = snappier)
+        mobile: 0.35,       // strength on phones (0.5 = half)
+      };
+
+      const scroller = document.querySelector('.pg-scroll');
+      const slot = document.querySelector('.pg__slot');
+      const grid = document.querySelector('.pg__grid');
+      const spacer = document.querySelector('.pg-spacer');
+      const map = document.getElementById('pg-shell-map');
+      const disp = document.getElementById('pg-shell-disp');
+      const phone = matchMedia('(max-width: 700px)');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;   // those visitors keep the resting bend, no extra on scroll
+
+      // the displacement map: red = sideways push. Mid grey = no push; it grows towards the left/right edges,
+      // but only near the top and bottom of the screen.
+      const N = 256, c = document.createElement('canvas');
+      c.width = c.height = N;
+      const ctx = c.getContext('2d'), img = ctx.createImageData(N, N);
+      for (let y = 0; y < N; y++) {
+        const fy = Math.pow(Math.abs((y + 0.5) / N * 2 - 1), SHELL.curve);    // 0 in the middle, 1 at top/bottom
+        for (let x = 0; x < N; x++) {
+          const nx = (x + 0.5) / N * 2 - 1;                                     // -1 left ... +1 right
+          const i = (y * N + x) * 4;
+          img.data[i] = Math.round(127.5 - 127.5 * nx * fy);   // R: sideways
+          img.data[i + 1] = 128;                               // G: no up/down push
+          img.data[i + 2] = 0;
+          img.data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const url = c.toDataURL();
+      map.setAttribute('href', url);
+      map.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);   // older Safari
+
+      let gridX = 0, gridY = 0;
+      function size() {
+        map.setAttribute('width', innerWidth);
+        map.setAttribute('height', innerHeight);
+        grid.style.width = slot.offsetWidth + 'px';          // grid matches its slot's width
+        slot.style.height = grid.offsetHeight + 'px';        // slot matches the grid's height
+        gridX = slot.offsetLeft;                             // where the slot sits on the page
+        gridY = slot.offsetTop;
+        spacer.style.height = scroller.offsetHeight + 'px';
+      }
+      addEventListener('resize', size);
+      const ro = new ResizeObserver(size);
+      ro.observe(scroller);
+      ro.observe(grid);
+      size();
+
+      let lastY = scrollY, last = performance.now(), v = 0, shown = -1;
+      function tick(now) {
+        const dt = Math.min(Math.max((now - last) / 1000, 0.001), 0.1);
+        last = now;
+        const y = scrollY;
+        scroller.style.transform = `translate3d(0, ${-y}px, 0)`;                 // text layer
+        grid.style.transform = `translate3d(${gridX}px, ${gridY - y}px, 0)`;     // images layer, lined up with its slot
+        const target = calm ? 0 : Math.min(1, Math.abs(y - lastY) / dt / SHELL.fullSpeed);
+        lastY = y;
+        v += (target - v) * (1 - Math.exp(-dt * SHELL.ease));
+        const strength = (SHELL.base + SHELL.scroll * v) * (phone.matches ? SHELL.mobile : 1);
+        const scale = Math.round(strength * innerWidth * 2 * 10) / 10;   // x2: the filter pushes half its scale at most
+        if (scale !== shown) { disp.setAttribute('scale', scale); shown = scale; }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+
+</body>
+</html>

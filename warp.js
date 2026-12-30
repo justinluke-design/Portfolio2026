@@ -39,7 +39,7 @@
   // ===== MOBILE: every scroll-warp value below is multiplied by this on phones (<= 700px wide) =====
   // It scales whatever you set in style.css, so desktop and mobile stay linked: change a desktop value and mobile follows at this fraction.
   // 0.5 = half strength on phones, 1 = same as desktop. (--warp-perspective is left alone: it's a camera distance, not a strength.)
-  const MOBILE_FACTOR = 0.5;
+  const MOBILE_FACTOR = 0.4;
   const MOBILE_VARS = ['--warp-tilt', '--warp-stretch', '--warp-text-shift', '--warp-text-stretch',
     '--warp-lens', '--warp-gain', '--warp-pull', '--warp-shift',
     '--warp-liquid-shift', '--warp-liquid-stretch', '--warp-liquid-rot',

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="../reveal.js"></script>
     <script src="../warp.js" defer></script>   <!-- scroll warp -->
+    <script src="../shell.js" defer></script>   <!-- shell warp: the page bends at the top and bottom of the screen -->
     <script src="../hud.js" defer></script>
     <script src="../cursor.js" defer></script>
   <script src="../sound.js" defer></script>   <!-- sound switch for the video -->
@@ -26,16 +27,17 @@
     <a class="nav__brand" href="../index.html#home" aria-label="Justin Luke, home"><span>Justin</span><span>Luke</span></a>
     <a class="nav__link" href="../index.html#work">Work</a>
     <a class="nav__link" href="../index.html#about">About</a>
+    <a class="nav__link" href="../playground.html">Playground</a>
     <a class="nav__link" href="../index.html#contact">Contact</a>
   </nav>
 
-  <main class="project">
+  <main class="project" data-shell-bend>
 
     <div class="project__hero" style="--project-hero-pos: 100% 100%">   <!-- image sits bottom-right; change 100% 100% to move it -->
       <img src="../images/signal-drift/SignalDrift.png" alt="Signal Drift">
     </div>
 
-    <section class="project__intro" id="overview">
+    <section class="project__intro" id="overview" data-shell-flat>   <!-- title, about text + info card stay flat (shell.js) -->
       <h1 class="project__title">Signal Drift</h1>
 
       <p class="project__tag">[About the project]</p>
@@ -154,7 +156,7 @@
     </div>
   </main>
 
-  <footer class="footer" id="contact">
+  <footer class="footer" id="contact" data-shell-bend>
     <div class="container">
       <div class="footer__content-wrapper">
         <h2 class="footer__title">Get in Touch</h2>

@@ -139,12 +139,35 @@ const PARALLAX = { amount: 0.35, ease: 3 };   // amount = distance in world unit
 const look = { tx: 0, ty: 0, x: 0, y: 0 };
 
 // ---------- Scroll camera: as the cover scrolls up the camera circles the shape and backs away ----------
+// Camera path while you scroll: edit the --cam-scroll-... values in style.css (:root), not here
 const SCROLL_CAM = {
-  turn: Math.PI * 1.0,   // how far the camera circles round the shape by the end of the hero (Math.PI = half a lap, Math.PI * 2 = full lap)
-  zoomOut: 1.0,          // extra distance by the end of the hero (1.2 = ends 2.2x further away, 0 = no zoom out)
-  ease: 3,               // how smoothly it follows your scroll (higher = snappier)
+  turn: cssNum('--cam-scroll-turn', 180) * Math.PI / 180,    // degrees the camera circles round the shape by the end of the path
+  rise: cssNum('--cam-scroll-rise', 0) * Math.PI / 180,      // degrees it climbs over the shape (negative = drops below)
+  zoomOut: cssNum('--cam-scroll-zoom', 1),                   // extra distance by the end (1 = ends 2x further away, 0 = no zoom out)
+  start: cssNum('--cam-scroll-start', 0),                    // where on the page the path starts (0 = top, 0.5 = halfway)
+  end: cssNum('--cam-scroll-end', 1),                        // where it finishes (1 = the bottom of the page)
+  ease: cssNum('--cam-scroll-ease', 3),                      // how smoothly it follows your scroll (higher = snappier)
 };
-let scrollCam = 0;                       // eased scroll progress, 0 at the top and 1 once the hero has scrolled away
+const MICRO_FADE = {                                          // the small hero texts fade out as you scroll past
+  start: cssNum('--micro-fade-start', 0),                    // how far you've scrolled when they start fading, in screen heights
+  end: cssNum('--micro-fade-end', 0.5),                      // when they're fully gone
+};
+// Sideways framing per section: the object slides left / right on screen as you reach each section
+// (--cam-pan-... in style.css). Positive = the object sits left of centre (the camera moves right).
+const CAM_PAN = {
+  stops: [
+    ['#about', cssNum('--cam-pan-about', 0.22)],
+    ['#disciplines', cssNum('--cam-pan-disciplines', -0.22)],
+    ['#work', cssNum('--cam-pan-work', 0)],
+  ],
+  ease: cssNum('--cam-pan-ease', 3),          // how smoothly it slides (higher = snappier)
+  mobile: cssNum('--cam-pan-mobile', 0),      // strength on phones (0 = stays centred, 1 = same as desktop)
+};
+let camPan = 0;
+const heroMicro = document.querySelector('.hero__micro');
+const _camOff = new THREE.Vector3();
+const _sph = new THREE.Spherical();
+let scrollCam = 0;                       // eased scroll progress along the path: 0 at the start, 1 at the end
 const _base = new THREE.Vector3();       // camera position before the scroll effect, restored after each frame
 const _right = new THREE.Vector3(), _up = new THREE.Vector3(), _off = new THREE.Vector3();
 if (!matchMedia('(pointer: coarse)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -278,6 +301,15 @@ const CLOUD = {
   modelSize:  cssNum('--model-size', 3),           // your object is scaled so its longest side is this big
 };
 
+// Dimming as the camera pulls back along its scroll path: edit the --cloud-dim-... values in style.css
+const CLOUD_DIM = {
+  max: cssNum('--cloud-dim-max', 0.4),       // how much darker at most (0.4 = 40% darker, 1 = fades out completely)
+  start: cssNum('--cloud-dim-start', 0),     // how far along the camera path it starts dimming (0 = start, 1 = end)
+  end: cssNum('--cloud-dim-end', 1),         // where it reaches full dimming
+};
+const cloudMats = [];                         // every dot / line material, with its normal opacity
+let cloudDimShown = -1, cloudMatsShown = 0;
+
 material.visible = false;     // the glass torus is never drawn (it's only used for the hover test)
 mesh.castShadow = false;
 
@@ -387,6 +419,7 @@ function buildCloud(src) {
     lm.onBeforeCompile = addWarp;                         // lines warp with the dots
     group.add(new THREE.LineSegments(lg, lm));
   }
+  group.traverse((o) => { if (o.material) cloudMats.push([o.material, o.material.opacity]); });   // for the scroll dimming
   return group;
 }
 
@@ -457,6 +490,7 @@ scene.add(rim);
 const glow = new THREE.PointLight(settings.glowColor, 60, 0.1, 3); // colour, intensity, distance, decay
 glow.position.set(0, 0, 0);
 scene.add(glow);
+
 
 // (the invisible shadow-catching floor plane was removed: it could cut across the model from some angles)
 
@@ -751,17 +785,18 @@ composer.addPass(bloomPass);
 
 // Edge-focus blur: sharp in the centre, softer toward the edges
 const focusBlurPass = new ShaderPass({
-  // HOW TO EDIT: maxBlur / inner / outer control the edge blur,
+  // HOW TO EDIT: change the --focus-... values in style.css (:root). maxBlur / inner / outer control the edge blur,
   // lens = the permanent edge bend, scrollGain = how much scrolling adds to the bend.
   uniforms: {
     tDiffuse: { value: null },
     aspect:   { value: 1 },
-    maxBlur:  { value: 0.01 },  // blur at the very corners, as a fraction of screen height
-    inner:    { value: 0.1 },   // 0 = centre, 1 = corner. Everything inside this stays sharp
-    outer:    { value: 0.8 },    // distance at which the blur reaches full strength
-    lens:       { value: 0.35 },  // permanent bend toward the edges
+    maxBlur:  { value: cssNum('--focus-max-blur', 0.01) },  // blur at the very corners, as a fraction of screen height
+    inner:    { value: cssNum('--focus-inner', 0.3) },   // 0 = centre, 1 = corner. Everything inside this stays sharp
+    outer:    { value: cssNum('--focus-outer', 0.75) },    // distance at which the blur reaches full strength
+    lens:       { value: cssNum('--focus-lens', 0.35) },  // permanent bend toward the edges
     scrollV:    { value: 0 },     // scroll speed, set from the loop below
-    scrollGain: { value: 0.4 },   // how much scrolling adds to the bend
+    scrollGain: { value: cssNum('--focus-scroll-gain', 0.4) },
+    scrollStretch: { value: cssNum('--focus-scroll-stretch', 0.35) },   // how much scrolling adds to the bend
   },
   vertexShader: `
     varying vec2 vUv;
@@ -771,7 +806,7 @@ const focusBlurPass = new ShaderPass({
     }`,
   fragmentShader: `
     uniform sampler2D tDiffuse;
-    uniform float aspect, maxBlur, inner, outer, lens, scrollV, scrollGain;
+    uniform float aspect, maxBlur, inner, outer, lens, scrollV, scrollGain, scrollStretch;
     varying vec2 vUv;
     void main() {
       vec2 c = vUv - 0.5;
@@ -779,7 +814,7 @@ const focusBlurPass = new ShaderPass({
       float r2 = dot(p, p);
       float bend = lens + abs(scrollV) * scrollGain;
       vec2 uv = 0.5 + c * (1.0 - bend * r2);         // pulls the edges in
-      uv.y -= scrollV * c.y * abs(c.y) * 0.35;       // top and bottom stretch in the scroll direction
+      uv.y -= scrollV * c.y * abs(c.y) * scrollStretch;   // top and bottom stretch in the scroll direction
       float d = length(p) / (0.5 * length(vec2(aspect, 1.0)));
       float k = smoothstep(inner, outer, d);
       vec2 off = vec2(1.0 / aspect, 1.0) * maxBlur * k * (1.0 + abs(scrollV));
@@ -839,15 +874,33 @@ renderer.setAnimationLoop(() => {
   camera.position.add(_off);
 
   // scroll camera: orbit round the target and move away
-  const sp = Math.min(1, Math.max(0, window.scrollY / hero.clientHeight));
+  const pageMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const span = Math.max(0.001, SCROLL_CAM.end - SCROLL_CAM.start);
+  const sp = Math.min(1, Math.max(0, (window.scrollY / pageMax - SCROLL_CAM.start) / span));
   scrollCam += (sp - scrollCam) * (1 - Math.exp(-dt * SCROLL_CAM.ease));
   if (!reducedMotion && scrollCam > 0.0005) {
-    camera.position.sub(controls.target);
-    camera.position.applyAxisAngle(_up.set(0, 1, 0), scrollCam * SCROLL_CAM.turn);
-    camera.position.multiplyScalar(1 + scrollCam * SCROLL_CAM.zoomOut);
-    camera.position.add(controls.target);
+    _sph.setFromVector3(_camOff.copy(camera.position).sub(controls.target));
+    _sph.theta += scrollCam * SCROLL_CAM.turn;
+    _sph.phi = Math.min(Math.PI - 0.05, Math.max(0.05, _sph.phi - scrollCam * SCROLL_CAM.rise));
+    _sph.radius *= 1 + scrollCam * SCROLL_CAM.zoomOut;
+    camera.position.setFromSpherical(_sph).add(controls.target);
+  }
+  if (heroMicro) {
+    const f = (window.scrollY / window.innerHeight - MICRO_FADE.start) / Math.max(0.001, MICRO_FADE.end - MICRO_FADE.start);
+    heroMicro.style.opacity = String(1 - Math.min(1, Math.max(0, f)));
   }
   camera.lookAt(controls.target);
+
+  // the point cloud (dots + lines) dims as the camera pulls back (up to --cloud-dim-max)
+  {
+    const t = Math.min(1, Math.max(0, (scrollCam - CLOUD_DIM.start) / Math.max(0.001, CLOUD_DIM.end - CLOUD_DIM.start)));
+    const f = 1 - CLOUD_DIM.max * t * t * (3 - 2 * t);
+    if (Math.abs(f - cloudDimShown) > 0.001 || cloudMats.length !== cloudMatsShown) {
+      cloudMats.forEach(([mat, base]) => { mat.opacity = base * f; });
+      cloudDimShown = f;
+      cloudMatsShown = cloudMats.length;
+    }
+  }
 
   // Scroll speed for the 3D edge warp. warp.js (loaded on every page) measures it
   // and also warps the images and text; this line just passes the number to the shader.
@@ -894,6 +947,29 @@ renderer.setAnimationLoop(() => {
   }
   glow.position.lerp(glowTarget, 1 - Math.exp(-dt * 4));
 
+  // sideways framing: target = blend between the section stops around the current scroll position
+  {
+    const vh = window.innerHeight, y = window.scrollY;
+    const pts = [[0, 0]];                                   // the hero itself: centred
+    for (const [sel, v] of CAM_PAN.stops) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      pts.push([r.top + y + Math.min(r.height, vh) / 2 - vh / 2, v]);   // reached when the section fills the middle of the screen
+    }
+    pts.sort((a, b) => a[0] - b[0]);
+    let target = pts[pts.length - 1][1];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [y0, v0] = pts[i], [y1, v1] = pts[i + 1];
+      if (y < y1) { const t = Math.min(1, Math.max(0, (y - y0) / Math.max(1, y1 - y0))); target = v0 + (v1 - v0) * t * t * (3 - 2 * t); break; }
+    }
+    if (reducedMotion) target = 0;
+    target *= window.innerWidth <= 700 ? CAM_PAN.mobile : 1;
+    camPan += (target - camPan) * (1 - Math.exp(-dt * CAM_PAN.ease));
+    const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+    if (Math.abs(camPan) > 0.0005) camera.setViewOffset(w, h, camPan * w, 0, w, h);
+    else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+  }
   composer.render();
     camera.position.copy(_base);        // undo the parallax + scroll offsets so OrbitControls isn't fighting them
 });
@@ -907,8 +983,8 @@ function updateNav() {
 window.addEventListener('scroll', updateNav, { passive: true });
 updateNav();
 
-document.querySelectorAll('.card').forEach((card) => {
-  const video = card.querySelector('.card__video');
+document.querySelectorAll('.card, .proj').forEach((card) => {
+  const video = card.querySelector('.card__video, .proj__video');
   if (!video) return;
 
   const start = () => {
@@ -925,6 +1001,22 @@ document.querySelectorAll('.card').forEach((card) => {
   card.addEventListener('focusin', start);    // keyboard users
   card.addEventListener('focusout', stop);
 });
+
+// Project titles: any title too long for its panel shrinks until its longest word fits (the rest keep --proj-title-size)
+function fitProjectTitles() {
+  const min = parseFloat(getComputedStyle(document.documentElement).fontSize) * (cssNum('--proj-title-min', 0.9));
+  document.querySelectorAll('.proj__title').forEach((t) => {
+    t.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(t).fontSize);
+    while (t.scrollWidth > t.clientWidth + 1 && size > min) {
+      size = Math.max(min, size * 0.95);
+      t.style.fontSize = size + 'px';
+    }
+  });
+}
+fitProjectTitles();
+window.addEventListener('resize', fitProjectTitles);
+if (document.fonts) document.fonts.ready.then(fitProjectTitles);
 
 // ---------- 11. HUD ----------
 // The HUD (clock, socials, scroller, corner marks) now lives in hud.js so it can

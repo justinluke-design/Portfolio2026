@@ -18,34 +18,31 @@
   --hud-letter-spacing: 0.0em;
   --hud-uppercase: uppercase;             /* or none */
   --hud-color: rgba(224, 255, 240, 0.4);                   /* text and border */
-  --hud-color-dots: rgba(224, 255, 240, 0.2);  
-  --hud-accent: rgba(108, 183, 143, 0.8);
+  --hud-color-dots: rgba(224, 255, 240, 0.2);
+  --hud-accent: rgba(108, 183, 143, 1.0);
   --accent: rgb(114, 206, 157);
+  --button-hover-color: rgba(60, 60, 60, 0.9);
   --hud-bg: rgba(232, 225, 223, 0);
   --hud-border: 0.1px solid var(--hud-color);
   --hud-blur: 80px;
   --hud-blend: normal;                    /* for white text that adapts: set color #fff and blend difference */
   --hud-z: 5;
-
   /* positions: distance from screen edges */
   --hud-inset-x: 4vw; /* this moves the content inward (tagline, clock, socials, nav), not the ruler */
   --hud-inset-y: 3vw;
   --hud-ruler-inset-x: 2vw;  /* ruler + scroller distance from the edge */
-
   /* clock (bottom left) */
   --clock-radius: 999px;                  /* 0 = square, 999px = pill */
   --clock-pad: 0.3rem 0.7rem;
   --clock-gap: 0.75rem;
   --clock-label-display: inline;          /* none to hide the city label */
   --clock-label-color: var(--hud-accent);
-
   /* socials (bottom right) */
   --social-size: 1.9vw;
   --social-radius: 50%;                   /* 0 = square, 8px = rounded square */
   --social-gap: 8px;
   --social-hover-bg: var(--hud-accent);
   --social-hover-color: #E0FFF0;
-
   /* scroller (right middle) */
   --scroll-height: 13vw;
   --scroll-top: 50%;                      /* vertical position */
@@ -59,18 +56,45 @@
   --scroll-dot-active-bg: var(--hud-accent);
   --scroll-dot-active-scale: 1.2;
   --scroll-label-idle-opacity: 0;         /* 1 = always show labels */
-
   /* Three.js star field (main.js reads these values) */
   --star-opacity: 0.7;
   --star-size-min: 1.3px;
   --star-size-max: 3.6px;
   --star-blur-min: 0.1;
-  --star-blur-max: 7.9;
+  --star-blur-max: 5.9;
   --star-blur-strength: 0.45;
   --star-count: 5000;                            /* how many stars to draw */
-  --star-drift-speed: 0.6;                        /* how fast the stars drift */
-
-    /* ruler */
+  --star-drift-speed: 0.9;                        /* how fast the stars drift */
+  /* Fluid background (fluid.js reads these; refresh the page after changing) */
+  --fluid-opacity: 0.01;          /* overall strength (0 = invisible, 1 = full) */
+  --fluid-tint: 0.88 1 0.94;      /* highlight colour as r g b, each 0 to 1 */
+  --fluid-swirl: 1;               /* how strongly the shapes fold into each other */
+  --fluid-scroll-stretch: 2.2;    /* how much scrolling stretches the liquid */
+  --fluid-cursor-pull: 0.9;       /* how much the cursor drags the liquid */
+  --fluid-drift: 0.03;            /* speed of the slow idle movement */
+  --fluid-resolution: 0.5;        /* render size vs screen (lower = softer and faster) */
+  --fluid-blend: hard-light;      /* how it mixes with the page: screen, soft-light, overlay, hard-light, plus-lighter */
+  --fluid-layer: 2;               /* 2 = over the page, under the nav + HUD; -1 = behind the page */
+  /* Edge focus on the 3D hero (main.js reads these; refresh after changing) */
+  --focus-max-blur: 0.01;         /* blur at the very corners, as a share of screen height */
+  --focus-inner: 0.3;             /* 0 = centre, 1 = corner: everything inside this stays sharp */
+  --focus-outer: 0.75;            /* where the blur reaches full strength */
+  --focus-lens: 0.35;             /* permanent bend toward the edges */
+  --focus-scroll-gain: 0.15;       /* how much scrolling adds to the bend (too high and the edges fold back into a mirrored copy of the model) */
+  --focus-scroll-stretch: 0.35;   /* how much the top and bottom stretch in the scroll direction while scrolling */
+  /* SHELL WARP on the home + project pages (shell.js reads these; refresh after changing).
+     playground.html has its own copy of these settings at the bottom of that page. */
+  --shell-base: 0.02;             /* resting bend: how far the corners push out, as a share of screen width (0 = flat) */
+  --shell-scroll: 0.06;           /* extra bend at full scroll speed */
+  --shell-curve: 2.7;             /* how close to the top/bottom edges the bend starts (higher = only right at the edges) */
+  --shell-full-speed: 2200;       /* scroll speed (px per second) that counts as full strength */
+  --shell-ease: 5;                /* how fast the extra bend reacts and settles */
+  --shell-mobile: 0.35;           /* strength on phones (0.5 = half) */
+  --shell-hole-feather: 60;       /* px: how softly the bend fades out around the flat home tagline */
+  /* Home cover: the blur over the 3D hero fades in at the top instead of starting at a hard line */
+  --cover-blur: 0px;              /* how much the cover blurs the hero behind it */
+  --cover-fade: 40vh;             /* how tall the fade-in at the top of the cover is */
+  /* ruler */
   --ruler-width: 10px;
   --ruler-opacity: 0.65;
   --ruler-short-length: 6px;
@@ -79,6 +103,208 @@
   --ruler-long-step: 50px;
   --ruler-fade-top: 18%;
   --ruler-fade-bottom: 18%;
+  /* Page colours */
+  color-scheme: only light;
+  --bg: #1B1B1B;
+  /* must be transparent, or the hero hides the grid */
+  --text: #b2d6c4;
+  --text-muted: #81928b;
+  --text-subtitle: #E0FFF0;
+  --card-button: rgba(224, 255, 240, 0.4);
+  --placeholder: #cdd9d4;
+  /* Background grid */
+  --grid-line: rgba(51, 51, 51, 0.2);
+  --grid-size: 20px;           /* distance between lines */
+  --grid-thickness: 1px;       /* line width */
+  --hr-line: rgba(161, 161, 161, 0.5);      /* colour of the <hr> line */
+  /* Background noise */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E");
+  --noise-size: 440px;         /* the tile repeats at this size */
+  --noise-opacity: 0.95;          /* 0 = off, 1 = as strong as the tile itself (the tile is already 40%) */
+  --noise-blend: hard-light;      /* try: overlay, soft-light, multiply, screen, normal */
+  /* 3D shape (read by main.js)
+  --shape-color: #2CF8FF;
+  --shape-rim: #F43B8B;
+  --warp-strength: 0.6;
+  --warp-radius: 1.1;
+  --spin-speed: 0.2;
+  */
+
+/* Camera */
+  --camera-distance: 6;
+  /* bigger = more zoomed out */
+  --camera-distance-mobile: 8;
+  /* same, for portrait screens (was 8) */
+  --camera-elevation: 45;
+  /* degrees: 0 = level view, 90 = straight down (text perfectly flat) */
+  --camera-azimuth: 180;
+  /* degrees. 0 = front, 30 = from the right, -30 = from the left */
+  --text-width: 9;
+  /* size of the name in the 3D scene */
+  --text-fit: 0.85;
+  /* the name may use up to 90% of the screen width */
+  --text-y: 0;
+  /* height of the text; the old floor was at -2 */
+  --text-tilt: 20;
+  /* -90 = lying flat on the floor, 0 = standing upright */
+  --text-front: 2;     /* 0 = inside the torus, bigger = closer to the camera */
+  /* Type */
+  --size-hero: clamp(4rem, 15vw, 15rem);
+  --size-title: 16rem;
+  --size-body: clamp(1.1rem, 2vw, 1.6rem);
+  --text-font:  var(--font-ibm);
+  --hero__title: #6CB78F;
+  --hero__subtitle-color: #E0FFF0;
+  --hero-font: 'Microgramma', sans-serif;
+  /* Layout */
+  --max-width: 100%;
+  --gutter: 3rem;
+  --grid-gap: 16px;
+  --section-space: clamp(128px, 8vw + 48px, 256px);
+  --exposure: 1.1;          /* overall brightness: 0.8 darker, 1.4 brighter */
+  --nav-text: #E0FFF0;
+  --nav-accent: #6CB78F;
+  /* 3D shape (read by main.js) */
+  --shape-style: glass;
+  --shape-opacity: 0.3;
+  --warp-strength: 0.7;
+  --warp-radius: 0.75;
+  --spin-speed: 0.01;
+  /* hover displacement pointcloud*/
+  --warp-ripple: 9;       /* ripple density: higher = more, tighter rings */
+  --warp-speed: 0.5;        /* how fast the ripples travel */
+  --warp-pulse: 1;      /* 0 = one smooth bulge, 1 = strong rippling */
+  --warp-ease: 3.5;         /* how quickly it swells in and out: higher = snappier */
+  --warp-follow: 10;      /* how tightly it tracks the cursor: lower = lazier trail */
+  /* starting position of the shape */
+  --shape-x: 0;           /* left (-) / right (+) */
+  --shape-y: -0.4;           /* down (-) / up (+) */
+  --shape-z: 0;           /* away from camera (-) / toward it (+) */
+  --shape-rot-x: 43;      /* start tilt, in degrees (43 matches your old 0.75) */
+  --shape-rot-y: 70;
+  --shape-rot-z: 0;
+  --shape-scale: 1;       /* 1 = current size */
+  /* ---------- POINT CLOUD (your .glb model) ----------
+     Read by main.js. Save + refresh the page after changing any of these. */
+  --model-size: 3;           /* how big the model is (its longest side) */
+  --cloud-count: 8000;       /* number of dots: fewer = sparser */
+  --cloud-size: 0.05;        /* dot size */
+  --cloud-color: #E0FFF0;    /* dot colour */
+  --cloud-glow: 1.1;         /* dot brightness; above 1 makes the bloom pick them up */
+  --cloud-opacity: 0.9;
+  --cloud-core: 0.9;        /* dot softness: 0.05 = fuzzy glow, 0.9 = crisp dot */
+  --cloud-blend: additive;   /* additive = glows where dots overlap | normal = flat colour */
+  --cloud-scatter: 0.01;      /* 0 = dots sit on the surface; higher = fuzzy, floaty */
+  /* wireframe lines joining the dots */
+  --line-on: 1;              /* 1 = show lines, 0 = dots only */
+  --line-color: #E0FFF0;
+  --line-glow: 0.9;
+  --line-opacity: 0.25;
+  --line-neighbours: 5;      /* links per dot: fewer = cleaner */
+  --line-reach: 2;         /* longest link allowed (multiple of the average dot spacing) */
+  /* ---------- SCROLL WARP (every page) ---------- */
+  --warp-tilt: 3deg;        /* images: how far the top/bottom edges tilt while scrolling */
+  --warp-stretch: 0.04;      /* images: how much they stretch */
+  --warp-text-shift: 3px;   /* text: how far it slides while scrolling */
+  --warp-text-stretch: 0.01; /* text: how much it stretches */
+  --warp-perspective: 1000px; /* lower = more dramatic 3D tilt */
+  --warp-lens: 0.05;         /* page-wide lens: permanent edge bend at rest (0 = flat until you scroll) */
+  --warp-gain: 0.05;          /* extra bend while scrolling */
+  --warp-pull: 0.1;          /* how much elements near the edges shrink */
+  --warp-shift: 1px;        /* how far elements near the edges are pulled toward the centre */
+  /* this is the scroll effect stuff */
+  --warp-liquid-shift: 2px;     /* how far elements slide sideways in the waves */
+  --warp-liquid-stretch: 0.01;   /* how much they stretch / squash (jelly) */
+  --warp-liquid-rot: 0.1deg;     /* slight wobble */
+  --warp-bg: 0.001;         /* how much the background noise swells while scrolling (0 = off) */
+  --warp-bg-tilt: 0deg;   /* how far it tilts at full scroll speed */
+  --shape-color: #d4fff9;
+  --shape-rim: #3bf48ed7;        /* edge glow */
+  --glass-roughness: 0.4;      /* 0 = crystal clear, higher = frosted */
+  --glass-reflection: 0.4;      /* strength of the highlights */
+  --glass-iridescence: 1;       /* 0 = off, 1 = colour shift */
+  --shadow-opacity: 0.9;       /* a lighter shadow suits glass */
+  /* title texture */
+  --title-metalness: 0.9;     /* 0 = plastic, 1 = chrome */
+  --title-roughness: 0.7;     /* 0 = mirror, higher = brushed */
+  --title-iridescence: 6;   /* holographic shift, 0 = off */
+  --title-depth: 0.175;        /* thickness of the letters */
+  --title-bevel: 0.02;        /* rounded edge size */
+  --project-frame: 0px solid var(--text-muted);   /* border around the hero; use "none" for no frame */
+  --project-radius: 4px;                          /* same as your card images */
+  --rv-duration: 0.9s;
+  --rv-ease: cubic-bezier(0.2, 0.7, 0.2, 1);   /* fast start, long soft landing */
+  --rv-distance: 32px;                          /* how far "up" items rise */
+  --rv-word-stagger: 45ms;                      /* delay between words */
+  --hero-fade: 0.75;            /* bottom darkness of the hero gradient (matches the cover's 0.75) */
+  --hero-fade-from: 0%;         /* where the gradient starts, from the top: try 40% for a lower start */
+  --stroke-width: 0.5px;          /* "Get in Touch" outline */
+  --stroke-color: rgba(224, 255, 240, 0.85);
+  --noise-blend-bg: hard-light;   /* noise on footer + project pages. Try: screen, overlay, soft-light */
+  --noise-opacity-bg: 0.95;
+  --cursor-size: 20.4px;          /* diameter at rest */
+  --cursor-color: #E0FFF0;
+  --cursor-glow: rgba(224, 255, 240, 0.55);   /* glow colour; use rgba(...,0) for none */
+  --cursor-width: 1px;
+  --cursor-hover-scale: 1.48;      /* size over links / cards, as a multiple of --cursor-size (1 = no growth) */
+  --cursor-down-scale: 0.7;       /* size while the mouse button is held */
+  --cursor-glow-blur: 8px;        /* outer glow spread; 0 = no outer glow */
+  --cursor-glow-inner: 6px;       /* inner glow spread; 0 = none */
+  --cursor-soft: 0.4px;           /* edge softness (blur); 0 = crisp line */
+  --body-opacity: 0.9;
+  --heading-opacity: 0.8;
+  --home-inset-x: max(4.5rem, 5vw);
+  --pg-width: min(70vw, 1100px);    /* grid width (Twan's is about 70% of the screen) */
+  --pg-gap: 16px;                   /* space between tiles */
+  --pg-radius: 2px;                 /* tile corners */
+  --pg-fade: clamp(80px, 20vh, 220px);   /* how tall the fade is at the top and bottom of the screen */
+  /* Fade at the top and bottom of the screen, home + project pages (everything that scrolls; the nav and HUD stay) */
+  --shell-fade-top: 14vh;          /* how tall the fade is at the top of the screen (0 = no fade) */
+  --shell-fade-bottom: 14vh;       /* ...and at the bottom */
+  --shell-fade-edge: 0;            /* how visible things are at the very edge: 0 = fully faded, 1 = no fade */
+  --shell-fade-color-dark: 27, 27, 27;      /* colour things fade into in dark mode (r, g, b): your dark background */
+  --shell-fade-color-light: 232, 225, 223;  /* colour things fade into in light mode (r, g, b), as you see it on screen */
+  /* Camera path while scrolling the home page (main.js reads these; refresh after changing) */
+  --cam-scroll-turn: -180;          /* degrees it circles round the shape by the end (360 = full lap, negative = other way) */
+  --cam-scroll-rise: -90;            /* degrees it climbs up over the shape by the end (negative = drops below) */
+  --cam-scroll-zoom: 5;            /* extra distance by the end (1 = ends 2x further away, 0 = none) */
+  --cam-scroll-start: 0;           /* where on the page the path starts (0 = top, 0.5 = halfway) */
+  --cam-scroll-end: 1.2;             /* where it finishes (1 = bottom of the page) */
+  --cam-scroll-ease: 3;            /* how smoothly it follows your scroll (higher = snappier) */
+
+  /* Sideways framing per section: where the object sits on screen when you reach each section
+     (share of the screen width; positive = left of centre, negative = right, 0 = centred) */
+  --cam-pan-about: 0.2;           /* philosophy: object on the left */
+  --cam-pan-disciplines: -0.2;    /* disciplines: object on the right */
+  --cam-pan-work: 0;               /* projects: back in the centre */
+  --cam-pan-ease: 3;               /* how smoothly it slides (higher = snappier) */
+  --cam-pan-mobile: 0.3;             /* strength on phones (0 = stays centred, 1 = same as desktop) */
+  /* Hero micrographics fade out as you scroll (main.js) */
+  --micro-fade-start: 0;           /* screen heights scrolled when they start fading */
+  --micro-fade-end: 0.5;           /* ...and when they're fully gone */
+
+  /* Point cloud dims as the camera pulls back while scrolling (main.js; refresh after changing) */
+  --cloud-dim-max: 0.95;            /* how much darker at most (0.4 = 40% darker, 1 = fades out completely, 0 = off) */
+  --cloud-dim-start: 0;          /* how far along the camera path it starts dimming (0 = start, 1 = end) */
+  --cloud-dim-end: 0.6;              /* where it reaches full dimming */
+  /* About: sits on the right so the middle stays open for the 3D shape */
+  --about-left: 30%;               /* where it starts from the left (50% = the middle) */
+  --about-width: 70%;              /* how wide it is (keep left + width at 100%) */
+  --about-cols: 2;                 /* body text columns (1 or 2) */
+  --about-right-headline: clamp(1.4rem, 2.3vw, 3.4rem);   /* headline size in the narrower right column */
+  /* Projects zig-zag (sizes are a share of the content width: 30cqw = 30%) */
+  --proj-columns: 2;               /* cards per row (phones always get 1) */
+  --proj-grid-gap: var(--grid-gap);   /* space between cards */
+  --proj-media-ratio: 3 / 2;       /* image shape (width / height), same as the old cards */
+  --proj-panel-bg: rgba(224, 255, 240, 0.1);   /* card glass tint (rgba(0,0,0,0) = fully transparent) */
+  --proj-panel-blur: 5px;          /* card glass blur (0px = none) */
+  --proj-panel-border: 1px solid rgba(224, 255, 240, 0.12);   /* card outline (none = no outline) */
+  --proj-panel-radius: 4px;        /* card corner rounding */
+  --proj-media-radius: 4px;        /* image corner rounding */
+  --proj-panel-pad: 1.4cqw;        /* space inside the card */
+  --proj-title-size: clamp(1.6rem, 4.4cqw, 4.6rem);   /* title size (titles too long for the panel shrink on their own) */
+  --proj-title-min: 0.9rem;        /* smallest a long title can shrink to */
+  --proj-title-leading: 0.85;      /* title line height */
 }
 
 .hud {
@@ -294,30 +520,7 @@
 }
 
 
-
 /* ---------- mobile ---------- */
-@media (max-width: 700px) {
-  :root {
-    --hud-inset-x: 6vw;
-    --hud-inset-y: 7vw;
-    --hud-ruler-inset-x: 2.3vw;
-    --hud-size: 0.8rem;
-    --scroll-height: 160px;
-    --scroller-dot-size: 1px;
-    --clock-label-display: none;
-    --clock-pad: 0.3rem 0.6rem;
-    --social-size: 5vw;
-}
-
-.hud__frame {
-  position: absolute;
-  inset: 3vw;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hud__social, .hud__dot, .hud__dot-label { transition: none; }
-}
-}
 
 
 /* ==========================================================
@@ -326,153 +529,6 @@
    main.js reads --shape-*, --warp-* and --spin-speed.
    ========================================================== */
 
-:root {
-  /* Page colours */
-  color-scheme: only light;
-  --bg: #1B1B1B;
-   /* must be transparent, or the hero hides the grid */
-  --text: #b2d6c4;
-  --text-muted: #81928b;
-  --text-subtitle: #E0FFF0;
-  --card-button: rgba(224, 255, 240, 0.4);
-  --placeholder: #cdd9d4;
-
-  /* Background grid */
-  --grid-line: rgba(51, 51, 51, 0.2);
-  --grid-size: 20px;           /* distance between lines */
-  --grid-thickness: 1px;       /* line width */
-  --hr-line: rgba(161, 161, 161, 0.5);      /* colour of the <hr> line */
-
-
-  /* Background noise */
-  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E");
-  --noise-size: 240px;         /* the tile repeats at this size */
-  --noise-opacity: 0.95;          /* 0 = off, 1 = as strong as the tile itself (the tile is already 40%) */
-  --noise-blend: hard-light;      /* try: overlay, soft-light, multiply, screen, normal */
-  /* 3D shape (read by main.js)
-  --shape-color: #2CF8FF;
-  --shape-rim: #F43B8B;
-  --warp-strength: 0.6;
-  --warp-radius: 1.1;
-  --spin-speed: 0.2;
-  */
-
-/* Camera */
-  --camera-distance: 6;
-  /* bigger = more zoomed out */
-  --camera-distance-mobile: 1;
-  /* same, for portrait screens (was 8) */
-  --camera-elevation: 45;
-  /* degrees: 0 = level view, 90 = straight down (text perfectly flat) */
-  --camera-azimuth: 180;
-  /* degrees. 0 = front, 30 = from the right, -30 = from the left */
-  --text-width: 9;
-  /* size of the name in the 3D scene */
-  --text-fit: 0.85;
-  /* the name may use up to 90% of the screen width */
-  --text-y: 0;
-  /* height of the text; the old floor was at -2 */
-  --text-tilt: 20;
-  /* -90 = lying flat on the floor, 0 = standing upright */
-  --text-front: 2;     /* 0 = inside the torus, bigger = closer to the camera */
-
-/* Type */
-  --size-hero: clamp(4rem, 15vw, 15rem);
-  --size-title: 16rem;
-  --size-body: clamp(1.1rem, 2vw, 1.6rem);
-  --text-font:  var(--font-ibm);
-  --hero__title: #6CB78F;
-  --hero__subtitle-color: #E0FFF0;
-  --hero-font: 'Microgramma', sans-serif;
-    
-/* Layout */
-  --max-width: 100%;
-  --gutter: 3rem;
-  --grid-gap: 16px;
-  --section-space: clamp(128px, 8vw + 48px, 256px);
-
-  --exposure: 1.1;          /* overall brightness: 0.8 darker, 1.4 brighter */
-
-  --nav-text: #E0FFF0;
-  --nav-accent: #6CB78F;
-
-/* 3D shape (read by main.js) */
-  --shape-style: glass;
-  --shape-opacity: 0.3;
-  --warp-strength: 0.7;
-  --warp-radius: 0.75;
-  --spin-speed: 0.01;
-
-    /* hover displacement pointcloud*/
-  --warp-ripple: 9;       /* ripple density: higher = more, tighter rings */
-  --warp-speed: 0.5;        /* how fast the ripples travel */
-  --warp-pulse: 1;      /* 0 = one smooth bulge, 1 = strong rippling */
-  --warp-ease: 3.5;         /* how quickly it swells in and out: higher = snappier */
-  --warp-follow: 10;      /* how tightly it tracks the cursor: lower = lazier trail */
-
-  /* starting position of the shape */
-  --shape-x: 0;           /* left (-) / right (+) */
-  --shape-y: -0.4;           /* down (-) / up (+) */
-  --shape-z: 0;           /* away from camera (-) / toward it (+) */
-  --shape-rot-x: 43;      /* start tilt, in degrees (43 matches your old 0.75) */
-  --shape-rot-y: 70;
-  --shape-rot-z: 0;
-  --shape-scale: 1;       /* 1 = current size */
-
-  /* ---------- POINT CLOUD (your .glb model) ----------
-     Read by main.js. Save + refresh the page after changing any of these. */
-  --model-size: 3;           /* how big the model is (its longest side) */
-  --cloud-count: 8000;       /* number of dots: fewer = sparser */
-  --cloud-size: 0.05;        /* dot size */
-  --cloud-color: #E0FFF0;    /* dot colour */
-  --cloud-glow: 1.1;         /* dot brightness; above 1 makes the bloom pick them up */
-  --cloud-opacity: 1;
-  --cloud-core: 0.9;        /* dot softness: 0.05 = fuzzy glow, 0.9 = crisp dot */
-  --cloud-blend: additive;   /* additive = glows where dots overlap | normal = flat colour */
-  --cloud-scatter: 0.01;      /* 0 = dots sit on the surface; higher = fuzzy, floaty */
-  /* wireframe lines joining the dots */
-  --line-on: 1;              /* 1 = show lines, 0 = dots only */
-  --line-color: #E0FFF0;
-  --line-glow: 0.9;
-  --line-opacity: 0.35;
-  --line-neighbours: 5;      /* links per dot: fewer = cleaner */
-  --line-reach: 2;         /* longest link allowed (multiple of the average dot spacing) */
-
-  /* ---------- SCROLL WARP (every page) ---------- */
-  --warp-tilt: 3deg;        /* images: how far the top/bottom edges tilt while scrolling */
-  --warp-stretch: 0.04;      /* images: how much they stretch */
-  --warp-text-shift: 3px;   /* text: how far it slides while scrolling */
-  --warp-text-stretch: 0.01; /* text: how much it stretches */
-  --warp-perspective: 1000px; /* lower = more dramatic 3D tilt */
-  --warp-lens: 0.05;         /* page-wide lens: permanent edge bend at rest (0 = flat until you scroll) */
-  --warp-gain: 0.1;          /* extra bend while scrolling */
-  --warp-pull: 0.1;          /* how much elements near the edges shrink */
-  --warp-shift: 1px;        /* how far elements near the edges are pulled toward the centre */
-
-  /* this is the scroll effect stuff */
-  --warp-liquid-shift: 2px;     /* how far elements slide sideways in the waves */
-  --warp-liquid-stretch: 0.01;   /* how much they stretch / squash (jelly) */
-  --warp-liquid-rot: 0.1deg;     /* slight wobble */
-
-  --warp-bg: 0.01;         /* how much the background noise swells while scrolling (0 = off) */
-  --warp-bg-tilt: 3deg;   /* how far it tilts at full scroll speed */
-
-  
-  --shape-color: #d4fff9;
-  --shape-rim: #3bf48ed7;        /* edge glow */
-  --glass-roughness: 0.4;      /* 0 = crystal clear, higher = frosted */
-  --glass-reflection: 0.4;      /* strength of the highlights */
-  --glass-iridescence: 1;       /* 0 = off, 1 = colour shift */
-  --shadow-opacity: 0.9;       /* a lighter shadow suits glass */
-
-/* title texture */
-  --title-metalness: 0.9;     /* 0 = plastic, 1 = chrome */
-  --title-roughness: 0.7;     /* 0 = mirror, higher = brushed */
-  --title-iridescence: 6;   /* holographic shift, 0 = off */
-  --title-depth: 0.175;        /* thickness of the letters */
-  --title-bevel: 0.02;        /* rounded edge size */
-
-}
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -557,12 +613,12 @@ h2  {
   background-color: transparent;
   color: var(--nav-text);
   text-align: center;
-  transition: all 0.8s ease;
+  transition: all 0.6s ease;
   text-shadow: 0 0 4px rgba(8, 8, 8, 0.4);
 }
 
 .nav__link:hover {
-  color: #3c3c3c;
+  color: var(--button-hover-color);
   background-color: var(--nav-accent);
   text-shadow: none;
 
@@ -570,14 +626,10 @@ h2  {
 
 
 body {
-  background-size: 1vw 60%;
   background-color: var(--bg);
   background-image:
     linear-gradient(180deg, #000 10%, #707070 90%);
-    background-size: 10vw;
-}
-
-body {
+  background-size: 10vw;
   margin: 0;
   color: var(--text);
   font-weight: 700;
@@ -600,9 +652,22 @@ body {
   border-top-right-radius: var(--cover-radius);
   box-shadow: 0 -14px 40px rgba(58, 47, 43, 0.1);
   soft shadow so the edge reads as a lifted sheet */
-  backdrop-filter: blur(5px);
+  /* backdrop-filter: blur(5px);   moved to .cover::before below so its top edge can fade in */
 }
 
+/* the cover's blur over the hero, fading in at the top (--cover-blur / --cover-fade in :root) */
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;                      /* behind the cover's content */
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--cover-blur));
+          backdrop-filter: blur(var(--cover-blur));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--cover-fade));
+          mask-image: linear-gradient(to bottom, transparent, #000 var(--cover-fade));
+}
+.shell-on .cover::before { display: none; }   /* with the shell warp on, shell.js draws this same blur (same values) */
 
 
 .container {
@@ -711,23 +776,9 @@ body {
   }
 }
 
-@media (max-width: 600px) {
-  .hero__tagline {
-    font-size: 1.6rem;
-    bottom: calc(var(--hud-inset-y) + 9.5rem);
-  }
-}
-
-
 
 /* ---------- About ---------- */
-.about {
-  padding: 1vw 0 1vw;
-  margin: 20% auto;
-  width: 40%;
-  border: var(--hr-line) solid 1px;
-  border-radius: 4px;
-}
+
 
 .about__text {
   margin-bottom: 4em;
@@ -843,11 +894,6 @@ body {
   color: var(--text-muted);
 }
 /* ---------- Mobile ---------- */
-@media (max-width: 700px) {
-  .grid { grid-template-columns: 1fr; }   /* 1 per row on phones */
-  :root { --section-space: 80px; --gutter: 1.25rem; }
-  .about { width: 80%; }
-}
 
 
 /* ==========================================================
@@ -855,18 +901,7 @@ body {
    Uses the same variables, fonts and radius as the home page.
    Change the three values below to restyle the whole page.
    ========================================================== */
-:root {
-  --project-frame: 0px solid var(--text-muted);   /* border around the hero; use "none" for no frame */
-  --project-radius: 4px;                          /* same as your card images */
-}
 
-
-
-.project {
-  padding: 84px var(--project-inset-x) var(--section-space);   /* top padding clears the 60px fixed nav */
-  background-image:
-    linear-gradient(180deg, #000 10%, #707070 90%);
-}
 
 /* ---------- Hero ---------- */
 .project__hero {
@@ -958,14 +993,7 @@ body {
   color: var(--text);
   line-height: 1.5;
 }
-.project__lead {
-  max-width: 100%;
-  margin: 0;
-  font-family: "Michroma", sans-serif;              /* Michroma */
-  font-size: clamp(1.4rem, 2.6vw, 2.4rem);
-  font-weight: 700;
-  line-height: 1.15;
-}
+
 
 /* ---------- Images ---------- */
 .project figure {
@@ -1027,16 +1055,7 @@ hr {
 }
 
 /* Footer contact section - centered with gradient */
-.footer {
-  /* the cover section's grid, drawn over the gradient (same variables: --grid-line / --grid-size / --grid-thickness) */
-  background-image:
-    linear-gradient(to right, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness)),
-    linear-gradient(to bottom, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness)),
-    linear-gradient(180deg, #040e09 0%, #08160f 50%, #070a0a 100%);
-  background-size: var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size), 100% 100%;
-  padding: 4rem 2rem;
-  min-height: auto;
-}
+
 
 .footer__content-wrapper {
   max-width: 800px;
@@ -1049,14 +1068,6 @@ hr {
   padding: 0 2rem;
 }
 
-.footer__title {
-  font-size: 4.5rem;
-  font-weight: 700;
-  color: var(--text);
-  opacity: 0.8;
-  margin-bottom: 0.8rem;
-  text-transform: uppercase;
-}
 
 .footer__content-wrapper p {
   font-size: 1.1rem;
@@ -1075,26 +1086,6 @@ hr {
   align-items: center;
 }
 
-.button--inline {
-  font-size: 1rem;
-  padding: 0.8rem 1.8rem;
-  background-color: transparent;
-  color: var(--text-muted);
-  border: 0.5px solid var(--text-muted);      /* thinner stroke */
-  border-radius: 10px;                       /* corner radius (999px = full pill) */
-  text-transform: uppercase;
-  font-family: 'Microgramma', sans-serif;
-  font-weight: 700;
-  transition: all 0.5s ease;
-}
-
-
-
-.button--inline:hover {
-  background-color: var(--hud-accent);
-  color: #1B1B1B;
-  transform: translateY(-2px);
-}
 
 /* Social links centered */
 .socials-footer {
@@ -1105,30 +1096,6 @@ hr {
   
 }
 
-.socials-footer__link {
-  width: 48px;
-  height: 48px;
-  opacity: 0.5;
-  transition: all 0.2s ease;
-  color: var(--hud-accent);
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.1));
-}
-
-.socials-footer__link svg {
-  width: 20px;
-  height: 20px;
-  fill: #E0FFF0;
-  opacity: 0.8;
-  color: #E0FFF0;
-  transition: all 0.2s ease;
-}
-
-.socials-footer__link:hover {
-  opacity: 1;
-  transform: scale(1.3);
-  color: var(--hud-accent);
-  fill: var(--hud-accent);
-}
 
 .socials-footer__link:hover svg{
   fill: #6CB78F;
@@ -1151,64 +1118,11 @@ hr {
   }
 }
 
-@media (max-width: 700px) {
-
-  
-
-  /* same breakpoint as your home page grid */
-  .project__intro {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr;
-  }
-
-  .project__title,
-  .project__meta,
-  .project__story {
-    grid-column: 1;
-    grid-row: inherit;
-  }
-
-  .project__row,
-  .project__row--reverse {
-    grid-template-columns: 1fr;
-  }
-
-  .project__row .project__media,
-  .project__row .project__text,
-  .project__row--reverse .project__media,
-  .project__row--reverse .project__text {
-    grid-column: 1;
-    grid-row: inherit;
-  }
-
-  .project__pair {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 700px) {
-
-  .project .project__row,
-  .project .project__row--reverse {
-    display: block;
-    /* removes the 12-column grid, so the column numbers stop applying */
-  }
-
-  .project .project__row .project__media {
-    margin-bottom: var(--grid-gap);
-    /* space between the image and its text */
-  }
-}
 
 /* ==========================================================
    SCROLL REVEALS (driven by reveal.js)
    ========================================================== */
-:root {
-  --rv-duration: 0.9s;
-  --rv-ease: cubic-bezier(0.2, 0.7, 0.2, 1);   /* fast start, long soft landing */
-  --rv-distance: 32px;                          /* how far "up" items rise */
-  --rv-word-stagger: 45ms;                      /* delay between words */
-}
+
 
 /* every revealed element: how it animates */
 .js [data-rv] {
@@ -1271,24 +1185,6 @@ hr {
    Text and images use the separate `scale` / `translate` properties so they
    don't fight the entrance animations. The HUD is never given .warp.
    ========================================================== */
-.warp {
-  scale:
-    calc(1 - var(--bend, 0) * var(--warp-pull))
-    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-stretch)));
-  translate:
-    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1)
-    calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-shift) * -1);
-}
-.warp--media {            /* images, video, embeds: also tilt in 3D, like the hero */
-  scale:
-    calc(1 - var(--bend, 0) * var(--warp-pull))
-    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-stretch)));
-  translate:
-    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1)
-    calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1);
-  transform: perspective(var(--warp-perspective)) rotateX(calc(var(--scroll-v, 0) * var(--edge, 0) * var(--warp-tilt) * -1));
-  will-change: transform, scale, translate;
-}
 
 
 /* ==========================================================
@@ -1309,10 +1205,7 @@ hr {
    - Each tile links to the full uncropped image (opens in a new tab)
    Nothing above this block was changed; only these rules were added.
    ========================================================== */
-.project {
-  --tile-gap: 12px;
-  --tile-section-space: clamp(40px, 4vw, 72px);
-}
+
 
 .project__section { margin-top: var(--tile-section-space); }
 .project__section + .project__section { margin-top: var(--tile-section-space); }
@@ -1339,7 +1232,7 @@ hr {
 .project__grid--2 { grid-template-columns: repeat(2, 1fr); }
 
 .project__tile { margin: 0; overflow: hidden; border-radius: var(--project-radius); }
-.project__tile a { display: block; }
+
 .project .project__tile img {          /* ".project" in front beats the older ".project figure img" rule */
   display: block;
   width: 100%;
@@ -1350,7 +1243,7 @@ hr {
 }
 .project .project__tile--square img { aspect-ratio: 1 / 1; }
 .project .project__tile--wide img   { aspect-ratio: 4 / 3; }
-.project .project__tile--fit img    { object-fit: contain; background: #fff; }   /* whole image, letterboxed */
+   /* whole image, letterboxed */
 
 /* text beside a video / embed */
 .project__split {
@@ -1371,16 +1264,6 @@ hr {
   background: #000;
 }
 
-@media (max-width: 900px) {
-  .project__grid, .project__grid--2 { grid-template-columns: repeat(2, 1fr); }
-  .project__split { grid-template-columns: 1fr; }
-  .project__embed { margin: 0 auto; }
-}
-@media (max-width: 520px) {
-  .project { --tile-gap: 8px; }
-}
-
-
 
 /* ==========================================================
    ENTRANCE ANIMATIONS (extra types for reveal.js)
@@ -1399,7 +1282,7 @@ hr {
 
 .js .nav__link[data-rv="decode"] {
   transition:
-    color 0.8s ease,
+    color 0.6s ease,
     background-color 0.8s ease,
     text-shadow 0.8s ease,
     opacity 0.35s ease var(--rv-delay, 0ms),
@@ -1428,7 +1311,10 @@ hr {
 /* ==========================================================
    IMAGE VIEWER (lightbox.js)
    ========================================================== */
-.project__tile a { cursor: zoom-in; }
+.project__tile a {
+  display: block;
+  cursor: zoom-in;
+}
 .lightbox {
   position: fixed;
   inset: 0;
@@ -1471,54 +1357,12 @@ hr {
    MOBILE: keep content clear of the HUD at the sides
    (top and bottom spacing unchanged). Increase 11vw to push further in.
    ========================================================== */
-@media (max-width: 700px) {
-  :root {
-    --gutter: 11vw;
-  }
-
-  .footer {
-    padding-left: 11vw;
-    padding-right: 11vw;
-  }
-
-  .nav {
-    justify-content: flex-end;
-    padding-right: calc(var(--hud-inset-x) + 0.4rem);
-  }
-
-  .nav__link {
-    font-size: 0.7rem;
-    margin: 0 0.2rem;
-    letter-spacing: 0;
-  }
-
-  .nav__brand {
-    font-size: 0.8rem;
-    left: calc(var(--hud-inset-x) + 0.6rem);
-  }
-}
 
 
 /* ==========================================================
    EXTRA SETTINGS (tweak these)
    ========================================================== */
-:root {
-  --hero-fade: 0.75;            /* bottom darkness of the hero gradient (matches the cover's 0.75) */
-  --hero-fade-from: 0%;         /* where the gradient starts, from the top: try 40% for a lower start */
-  --stroke-width: 0.5px;          /* "Get in Touch" outline */
-  --stroke-color: rgba(224, 255, 240, 0.85);
-  --noise-blend-bg: plus-lighter;   /* noise on footer + project pages. Try: screen, overlay, soft-light */
-  --noise-opacity-bg: 0.5;
-  --cursor-size: 20.4px;          /* diameter at rest */
-  --cursor-color: #E0FFF0;
-  --cursor-glow: rgba(224, 255, 240, 0.55);   /* glow colour; use rgba(...,0) for none */
-  --cursor-width: 1px;
-  --cursor-hover-scale: 1.48;      /* size over links / cards, as a multiple of --cursor-size (1 = no growth) */
-  --cursor-down-scale: 0.7;       /* size while the mouse button is held */
-  --cursor-glow-blur: 8px;        /* outer glow spread; 0 = no outer glow */
-  --cursor-glow-inner: 6px;       /* inner glow spread; 0 = none */
-  --cursor-soft: 0.4px;           /* edge softness (blur); 0 = crisp line */
-}
+
 
 /* ---------- hero gradient: transparent at the top, dark at the bottom (under HUD, nav and tagline) ---------- */
 .hero::before {
@@ -1534,6 +1378,10 @@ hr {
 
 /* ---------- "Get in Touch" outline (all footers) ---------- */
 .footer__title {
+  font-size: 4.5rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+  text-transform: uppercase;
   color: transparent;
   -webkit-text-stroke: var(--stroke-width) var(--stroke-color);
   paint-order: stroke fill;
@@ -1541,7 +1389,18 @@ hr {
 }
 
 /* ---------- footer noise (same noise file as the header) ---------- */
-.footer { position: relative; isolation: isolate; }
+.footer {
+  /* the cover section's grid, drawn over the gradient (same variables: --grid-line / --grid-size / --grid-thickness) */
+  background-image:
+    linear-gradient(to right, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness)),
+    linear-gradient(to bottom, var(--grid-line) var(--grid-thickness), transparent var(--grid-thickness)),
+    linear-gradient(180deg, rgba(4, 14, 9, 0.5) 0%, rgba(8, 22, 15, 0.5) 50%, rgba(7, 10, 10, 0.5) 100%);
+  background-size: var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size), 100% 100%;
+  padding: 4rem 2rem;
+  min-height: auto;
+  position: relative;
+  isolation: isolate;
+}
 .footer::before {
   content: "";
   position: absolute;
@@ -1555,7 +1414,7 @@ hr {
 }
 
 /* ---------- project page noise: sits on the page background, behind all text and images ---------- */
-.project { position: relative; isolation: isolate; }
+
 .project::before {
   content: "";
   position: absolute;
@@ -1569,23 +1428,11 @@ hr {
 }
 
 /* ---------- footer social icons (inline SVG so they all recolour) ---------- */
-.socials-footer__link svg.icon-stroke { fill: none; stroke: currentColor; stroke-width: 2; }
+
 
 /* ---------- custom cursor (cursor.js) ---------- */
 .has-cursor, .has-cursor * { cursor: none !important; }
-.cursor {
-  position: fixed;
-  top: 0; left: 0;
-  z-index: 1000;                  /* above everything, including the image viewer */
-  width: var(--cursor-size);
-  height: var(--cursor-size);
-  border: var(--cursor-width) solid var(--cursor-color);
-  border-radius: 50%;
-  background: transparent;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease, width 0.25s ease, height 0.25s ease;
-}
+
 .cursor.is-on { opacity: 1; }
 .cursor.is-link { width: calc(var(--cursor-size) * var(--cursor-hover-scale)); height: calc(var(--cursor-size) * var(--cursor-hover-scale)); }
 .cursor.is-down { width: calc(var(--cursor-size) * var(--cursor-down-scale)); height: calc(var(--cursor-size) * var(--cursor-down-scale)); }
@@ -1603,7 +1450,7 @@ hr {
      k-nums         numbered steps
    Spacing between blocks: --k-space.  Only layout, size and type here; colours come from your existing variables.
    ========================================================== */
-.project { --k-space: clamp(40px, 5vw, 88px); }
+
 .k-sec { margin-top: var(--k-space); }
 .project .project__tile.k-img img { aspect-ratio: 3 / 4; height: auto; object-fit: cover; }   /* portrait 3:4 by default; see the modules below */
 
@@ -1645,13 +1492,6 @@ hr {
 .k-h3 { margin: 0 0 0.5rem; font-family: "microgramma", sans-serif; font-size: clamp(1rem, 1.6vw, 1.5rem); text-transform: uppercase; }
 .k-num-item .project__text { height: auto; margin: 0; max-width: 40ch; }
 
-@media (max-width: 900px) {
-  .k-split { display: block; }
-  .k-split > .k-copy { margin-top: 1.25rem; }
-  .k-row4 { grid-template-columns: repeat(2, 1fr); }
-  .k-num-item { grid-template-columns: auto 1fr; }
-}
-
 
 /* ==========================================================
    ROUND 4
@@ -1659,6 +1499,18 @@ hr {
 
 /* cursor: soft edge + glow */
 .cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;                  /* above everything, including the image viewer */
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  border: var(--cursor-width) solid var(--cursor-color);
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease, width 0.25s ease, height 0.25s ease;
   box-shadow: 0 0 var(--cursor-glow-blur) var(--cursor-glow), inset 0 0 var(--cursor-glow-inner) var(--cursor-glow);
   filter: blur(var(--cursor-soft));
 }
@@ -1681,7 +1533,7 @@ hr {
 
   /* ---- where each hero micrograph sits: x = from the left, y = from the top ---- */
   --micro-list-x: 85%;   --micro-list-y: 74%;                         /* the "[ ok ] immersive ..." list */
-  --micro-scroll-x: var(--hud-inset-x);   --micro-scroll-y: 70%;      /* "Scroll to explore" */
+  --micro-scroll-x: var(--hud-inset-x);   --micro-scroll-y: 60%;      /* "Scroll to explore" */
   --micro-drag-x: calc(var(--hud-inset-x) + 60%);     --micro-drag-y: 32%;        /* "Click and drag" */
 }
 
@@ -1723,18 +1575,6 @@ hr {
   max-width: 36ch;
 }
 
-@media (max-width: 700px) {
-  .micro--hide-sm {
-    display: none;
-  }
-
-  /* phones keep the name + intro only */
-  .micro--intro {
-    --x: 11vw !important;
-    --y: 20% !important;
-  }
-}
-
 
 /* ==========================================================
    ROUND 5
@@ -1743,16 +1583,7 @@ hr {
 /* ---------- ABOUT / PHILOSOPHY (layout from your screenshot) ----------
    Sizes: headline ~3.7vw (uppercase, tight leading), body ~0.86vw in two columns.
    Edit the three variables to resize. */
-.about {
-  --about-headline-size: clamp(1.8rem, 3.7vw, 5rem);
-  --about-headline-width: 58vw;
-  --about-body-size: clamp(0.8rem, 0.86vw, 1rem);
-  width: auto;
-  margin: clamp(80px, 14vw, 220px) 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-}
+
 .about__label {
   margin: 0 0 clamp(2rem, 6vw, 6rem);
   font-family: var(--font-ibm);
@@ -1762,22 +1593,8 @@ hr {
   text-transform: uppercase;
   color: var(--text-muted);
 }
-.about__headline {
-  max-width: var(--about-headline-width);
-  margin: 0 0 clamp(3rem, 9vw, 9rem);
-  font-family: var(--hero-font);
-  font-size: var(--about-headline-size);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0em;
-  text-transform: uppercase;
-  color: var(--text-subtitle);
-}
-.about__cols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 31vw));   /* two columns, like the screenshot */
-  gap: 1.5vw;
-}
+
+
 .about__col {
   margin: 0;
   font-family: var(--font-ibm);
@@ -1786,20 +1603,10 @@ hr {
   line-height: 1.65;
   color: var(--text);
 }
-@media (max-width: 900px) {
-  .about__headline { max-width: none; }
-  .about__cols { grid-template-columns: 1fr; gap: 1.25rem; }
-  .about__col { font-size: 0.9rem; }
-}
+
 
 /* ---------- scroll hint micrograph (hero) ---------- */
-.micro--scroll {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  max-width: none;
 
-}
 
 .micro__mouse {
   position: relative;
@@ -1843,16 +1650,7 @@ hr {
 
 /* ---------- PROJECT PAGE HEADER (layout from the "A Day" screenshots) ----------
    Hero image: smaller, centred, with headroom. Settings: */
-.project {
-  /* sideways padding of every project page: always clear of the ruler (left) and scroller dots (right). Raise the last number for more room */
-  --project-inset-x: max(var(--gutter), calc(var(--hud-ruler-inset-x) + var(--ruler-width) + clamp(1rem, 3vw, 2.5rem)));
-  --project-hero-width: 60%;                          /* hero image width */
-  --project-hero-top: clamp(24px, 6vw, 110px);        /* headroom above it (on top of the nav space) */
-  --project-hero-ratio: 16 / 9;                       /* its shape; the image is cropped to fit, never stretched */
-  --meta-gap: 0.75rem;                                /* gap between a label (dt) and its value (dd) */
-  --meta-label-width: 8rem;                           /* width of the label column */
-  --meta-line: rgba(224, 255, 240, 0.28);             /* the horizontal lines between rows; raise the last number to see them more */
-}
+
 .project .project__hero {
   width: var(--project-hero-width);
   margin: var(--project-hero-top) auto 0;
@@ -1861,13 +1659,7 @@ hr {
   aspect-ratio: var(--project-hero-ratio);
   overflow: hidden;
 }
-.project .project__hero img,
-.project .project__hero video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+
 
 /* title across the full width, then: small label | text | details card */
 .project .project__intro {
@@ -1911,14 +1703,7 @@ hr {
   grid-row: 2;
   align-self: start;
 }
-@media (max-width: 900px) {
-  .project { --project-hero-width: 100%; }
-  .project .project__title,
-  .project .project__tag,
-  .project .project__story,
-  .project .project__meta { grid-column: 1 / -1; grid-row: auto; }
-  .project .project__story { margin: 1rem 0 2rem; }
-}
+
 
 /* ---------- details card: tighter label/value gap, visible row lines, fade-in ---------- */
 .project .project__meta > div {
@@ -1937,7 +1722,14 @@ hr {
 .project__meta > div:nth-child(8) dd { --dd-i: 7; }
 
 /* the big lead text: room for the descenders (g, y, p) that the word-by-word mask was cutting off */
-.project__lead { line-height: 1.25; }
+.project__lead {
+  max-width: 100%;
+  margin: 0;
+  font-family: "Michroma", sans-serif;              /* Michroma */
+  font-size: clamp(1.4rem, 2.6vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
 .project__lead .rv-word { padding-bottom: 0.3em; margin-bottom: -0.3em; }
 
 /* ---------- Touch Echo layout: aligned text + 1:1 / 3:4 / 4:3 image modules ---------- */
@@ -1950,7 +1742,6 @@ hr {
 .k-num-item > div > .k-h3,
 .k-num-item > div > .project__text { width: 100%; max-width: none; }
 .k-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gap); }   /* three 3:4 images */
-@media (max-width: 900px) { .k-row3 { grid-template-columns: repeat(2, 1fr); } }
 
 
 /* ==========================================================
@@ -1958,6 +1749,530 @@ hr {
    ========================================================== */
 
 /* ---------- NAV: brand bigger than the links (same step as arrayofstars: ~20px vs ~12px), links on the right ---------- */
+
+/* ---------- MOBILE MENU (menu.js): burger + full-screen overlay ---------- */
+.nav__toggle,
+.menu {
+  display: none;
+}
+
+
+/* ---------- HERO TAGLINE on phones: bigger, 3 stacked lines, higher up (clear of the browser's bottom bar) ---------- */
+@media (max-width: 600px) {
+  
+
+  .hero__tagline {
+  font-size: 10.5vw;                               /* raise for a bigger tagline */
+  line-height: 0.9;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 27svh);   /* distance from the bottom of the screen; raise to move it up */
+}
+  .hero__tagline br { display: none; }
+  .hero__tagline span { display: block; }
+}
+
+/* ---------- footer buttons: simple colour fade only (the old "transition: all" was also animating the warp, which caused the glitching) ---------- */
+.button--inline {
+  font-size: 1rem;
+  padding: 0.8rem 1.8rem;
+  background-color: transparent;
+  color: var(--text-muted);
+  border: 0.5px solid var(--text-muted);      /* thinner stroke */
+  border-radius: 10px;                       /* corner radius (999px = full pill) */
+  text-transform: uppercase;
+  font-family: 'Microgramma', sans-serif;
+  font-weight: 700;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.button--inline:hover {
+  background-color: var(--hud-accent);
+  color: var(--button-hover-color);
+  transform: none;
+  border-color: var(--hud-accent);
+}
+
+.socials-footer__link {
+  width: 48px;
+  height: 48px;
+  opacity: 0.5;
+  color: var(--hud-accent);
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.1));
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.socials-footer__link:hover {
+  opacity: 1;
+  color: var(--hud-accent);
+  fill: var(--hud-accent);
+  transform: none;
+}
+
+.socials-footer__link svg {
+  width: 20px;
+  height: 20px;
+  fill: #E0FFF0;
+  opacity: 0.8;
+  color: #E0FFF0;
+  transition: opacity 0.25s ease, fill 0.25s ease, color 0.25s ease;
+}
+
+
+.project,
+.footer {
+  overflow-x: clip;
+}
+
+/* the enlarged noise layer must not add a sideways scrollbar */
+.project::before,
+.footer::before {
+  scale: calc(1 + var(--warp-bg) * max(var(--scroll-v, 0), calc(var(--scroll-v, 0) * -1)));
+  transform: perspective(var(--warp-perspective)) rotateX(calc(var(--scroll-v, 0) * var(--warp-bg-tilt) * -1));
+  will-change: transform, scale;
+}
+
+/* ---------- project images: show the WHOLE image inside its 1:1 / 3:4 / 4:3 box (no cropping) ----------
+   To crop to fill instead, set --image-fit: cover */
+
+.project .project__hero img,
+.project .project__hero video,
+.project .project__tile img,
+.project .project__tile.k-img img { object-fit: var(--image-fit); }
+
+/* ---------- Vimeo video on Touch Echo: no border, autoplay + loop ---------- */
+   /* size + shape of the video box */
+.k-video { display: flex; justify-content: center; }
+
+.k-video__wrap { width: var(--video-width); display: flex; flex-direction: column; }   /* holds the sound switch above the frame */
+.k-video__frame { width: 100%; aspect-ratio: var(--video-ratio); background: #000; border: 0; }
+.k-video__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+
+/* ==========================================================
+   ROUND 7
+   ========================================================== */
+
+/* ---------- optical polish + text opacity (everything except the hero) ----------
+   Body text 90%, headings 80%, so the texture shows through a little. Change the two numbers. */
+
+main, footer {
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+:is(main, footer) :is(h1, h2, h3) { text-wrap: balance; }            /* even line lengths, no lonely last word */
+:is(main, footer) :is(p, li, dd) { text-wrap: pretty; }              /* avoids a single orphan word on the last line */
+:is(main, footer) :is(p, li, dd, dt) { --text-opacity: var(--body-opacity); opacity: var(--text-opacity); }
+:is(main, footer) :is(h1, h2, h3):not(.footer__title) { --text-opacity: var(--heading-opacity); opacity: var(--text-opacity); }
+
+/* ---------- about: label stays left, the text block moves right (like the old centred box) ---------- */
+.about {
+  --about-headline-size: clamp(1.8rem, 3.7vw, 5rem);
+  --about-headline-width: 58vw;
+  --about-body-size: clamp(0.8rem, 0.86vw, 1rem);
+  width: auto;
+  margin: clamp(80px, 14vw, 220px) 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  --about-offset: 30%;
+}                                       /* how far from the left the headline + columns start */
+.about__headline {
+  margin: 0 0 clamp(3rem, 9vw, 9rem);
+  font-family: var(--hero-font);
+  font-size: var(--about-headline-size);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0em;
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+  margin-left: var(--about-offset);
+  max-width: min(var(--about-headline-width), calc(100% - var(--about-offset)));
+}
+.about__cols {
+  display: grid;
+  gap: 1.5vw;
+  margin-left: var(--about-offset);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: calc(100% - var(--about-offset));
+}
+
+
+/* ---------- home project cards: uppercase descriptions ---------- */
+
+
+/* ---------- project pages ---------- */
+.project {
+  padding: 84px var(--project-inset-x) var(--section-space);   /* top padding clears the 60px fixed nav */
+  background-image:
+    linear-gradient(180deg, #000 10%, #707070 90%);
+  --tile-gap: 12px;
+  position: relative;
+  isolation: isolate;
+  /* sideways padding of every project page: always clear of the ruler (left) and scroller dots (right). Raise the last number for more room */
+  --project-inset-x: max(var(--gutter), calc(var(--hud-ruler-inset-x) + var(--ruler-width) + clamp(1rem, 3vw, 2.5rem)));
+  --project-hero-width: 60%;                          /* hero image width */
+  --project-hero-top: clamp(24px, 6vw, 110px);        /* headroom above it (on top of the nav space) */
+  --meta-gap: 0.75rem;                                /* gap between a label (dt) and its value (dd) */
+  --meta-label-width: 8rem;                           /* width of the label column */
+  --meta-line: rgba(224, 255, 240, 0.28);             /* the horizontal lines between rows; raise the last number to see them more */
+  --video-width: min(100%, 44rem);
+  --project-gap: clamp(120px, 16vw, 280px);     /* empty space between sections (and above the first image / video) */
+  --k-space: var(--project-gap);
+  --tile-section-space: var(--project-gap);
+  --project-hero-ratio: 14 / 9;                 /* hero shape, measured from your reference screenshot (it is 1.56:1, a bit wider than 4:3) */
+  --project-hero-pos: 50% 50%;                  /* which part of the hero stays visible: e.g. 50% 30% */
+  --image-fit: cover;                           /* images fill their box (no bars). contain = show the whole image with bars */
+  --video-ratio: 1080 / 1214;                   /* the Vimeo video's real shape, so there are no black bars */
+  padding-bottom: var(--project-gap);
+}
+.project .project__hero img, .project .project__hero video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--project-hero-pos);
+}
+.project .project__tile--fit img {
+  background: #fff;
+  object-fit: contain;
+}   /* tiles you marked "--fit" keep showing the whole image */
+
+
+.warp {
+  scale:
+    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5)) calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
+  translate:
+    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift)) calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
+  rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
+}
+
+.warp--media {
+  transform: perspective(var(--warp-perspective)) rotateX(calc(var(--scroll-v, 0) * var(--edge, 0) * var(--warp-tilt) * -1));
+  will-change: transform, scale, translate;
+  scale:
+    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5)) calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
+  translate:
+    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift)) calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
+  rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
+}
+
+/* ==========================================================
+   ROUND 8
+   ========================================================== */
+
+/* ---------- DISCIPLINES (layout + sizes from your screenshot) ----------
+   Edit the words in index.html. Sizes: --disc-size (title), list width: --disc-width. */
+.disciplines {
+  --disc-size: clamp(1.5rem, 4.15vw, 6.5rem);     /* big titles */
+  --disc-width: min(64vw, 60%);                  /* how wide the list is */
+  --disc-line: rgba(224, 255, 240, 0.16);         /* hairlines between rows */
+  margin: clamp(80px, 14vw, 220px) 0;
+}
+.disciplines .about__label {
+  margin-bottom: clamp(2rem, 5.6vw, 5.6rem);
+}
+
+.disciplines__list {
+  width: var(--disc-width);
+  border-top: 1px solid var(--disc-line);
+}
+
+
+.disc__num {
+  font-family: var(--font-ibm);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.disc__title {
+  font-family: var(--hero-font);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+  opacity: var(--disc-o, 0.15);
+  /* set while scrolling by reveal.js: 30% at the edges, 90% at the middle of the screen */
+  transition: opacity 0.4s ease;
+}
+
+.disc__note {
+  /* small caption on the right, appears on hover */
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--disc-size) * 0.3);
+  font-family: var(--font-ibm);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+/*
+.disc:hover .disc__title {
+  opacity: 0;
+}
+*/
+/* the row under the mouse lights up 
+.disc:hover .disc__note {
+  opacity: 0;
+}
+*/
+
+
+/* ---------- Disciplines: click a row to read about it ---------- */
+.disc {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  align-items: baseline;
+  padding: 0.14em 0;
+  font-size: var(--disc-size);
+  line-height: 1;
+  border-bottom: 1px solid var(--disc-line);
+  cursor: pointer;
+}
+button.disc__title {                      /* strips the browser's button look so the title is unchanged */
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.disc__title[aria-expanded="true"],
+button.disc__title:focus-visible { opacity: 1; }
+.disc__panel {
+  grid-column: 2;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.4s ease, visibility 0.4s;
+}
+.disc__panel > div { overflow: hidden; }
+.disc__title[aria-expanded="true"] ~ .disc__panel { grid-template-rows: 1fr; visibility: visible; }
+.disc__text {
+  max-width: 55ch;
+  margin: 0;
+  padding: 0.75rem 0 1rem;
+  font-family: var(--font-ibm);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-subtitle);
+}
+@media (prefers-reduced-motion: reduce) {
+  .disc__panel { transition: none; }
+}
+
+
+/* ==========================================================
+   ROUND 9
+   ========================================================== */
+
+/* ---------- "Next project" button at the end of each project page ---------- */
+
+.next-project-wrap {
+  margin-top: var(--project-gap);
+  text-align: center;
+  grid-column: 1 / -1;
+}
+/* "Next project": starts as the thin outline, fills in on hover (class button--inline gives the footer-button shape) */
+.next-project.button--inline {
+  background-color: transparent;
+  color: var(--nav-text);
+  border: 1px solid var(--nav-text);             /* keeps the thin 1px stroke */
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+}
+.next-project.button--inline:hover,
+.next-project.button--inline:focus-visible {
+  background-color: var(--hud-accent);
+  color: var(--button-hover-color);                               /* light text */
+  border-color: var(--hud-accent);
+}
+
+
+/* ==========================================================
+   ROUND 10
+   ========================================================== */
+
+/* ---------- project cards: image rests at 85%, video comes in to 100%, rest of the window darkens like a soft vignette ---------- */
+.card__image { opacity: 0.85; }
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;                       /* over the page, under the nav and HUD */
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.4) 100%);   /* last number = how dark the edges get */
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+body:has(.card:hover)::after { opacity: 1; }
+
+/* ---------- "click and drag" hint: same mouse icon as the scroll hint, but the dot slides sideways ---------- */
+.micro__mouse--drag::after { top: 50%; margin-top: -1.5px; animation: micro-drag 1.8s ease-in-out infinite; }
+@keyframes micro-drag {
+  0%, 100% { transform: translateX(-3px); opacity: 1; }
+  50%      { transform: translateX(3px);  opacity: 0.6; }
+}
+
+/* ---------- sound switch above the videos (sound.js) ---------- */
+.k-sound {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-ibm);
+  font-size: var(--micro-size, 0.7rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hud-color);
+  transition: color 0.3s ease;
+}
+.k-sound:hover, .k-sound[aria-pressed="true"] { color: var(--accent); }
+.k-sound__icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.k-sound__waves { display: none; }
+.k-sound[aria-pressed="true"] .k-sound__waves { display: inline; }
+.k-sound[aria-pressed="true"] .k-sound__mute  { display: none; }
+
+/* ---------- phones: the meta labels (dt) at 90% ---------- */
+
+
+/* ==========================================================
+   ROUND 11
+   ========================================================== */
+
+/* ---------- micrograph positions come from the --micro-... values at the top of .hero__micro ---------- */
+.micro--list   { --x: var(--micro-list-x);   --y: var(--micro-list-y); }
+.micro--scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: none;
+  --x: var(--micro-scroll-x);
+  --y: var(--micro-scroll-y);
+}
+.micro--drag   { --x: var(--micro-drag-x);   --y: var(--micro-drag-y); }      /* after --scroll so it wins */
+
+/* ---------- scroll hint icon: two thin down-arrows that ripple downward ---------- */
+.micro__arrows { display: flex; flex-direction: column; align-items: center; width: 14px; height: 22px; flex: none; }
+.micro__arrows i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin-top: -2px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0;
+  animation: micro-arrow 1.6s ease-in-out infinite;
+}
+.micro__arrows i:nth-child(2) { animation-delay: 0.25s; }     /* second arrow follows the first */
+@keyframes micro-arrow {
+  0%   { opacity: 0; translate: 0 -4px; }
+  45%  { opacity: 1; }
+  100% { opacity: 0; translate: 0 5px; }
+}
+
+/* ---------- footer: Instagram icon drawn bigger so it matches X and LinkedIn ---------- */
+.socials-footer__link svg.icon-stroke {
+  fill: none;
+  stroke: currentColor;
+  scale: 1.28;
+  stroke-width: 1.6;
+}
+
+/* ---------- phones: "Get in Touch" lines sit close together ---------- */
+
+
+/* ===== ROUND 15: project page additions (Touch Echo / Signal Drift write-ups) =====
+   --16x9 modifiers show 16:9 screenshots without cropping them to 4:3.
+   .k-steps = numbered process list on Signal Drift. .k-sources = small citation list. .k-cta = link button under text. */
+.k-pair--16x9 .project__tile.k-img img {
+  aspect-ratio: 16 / 9;
+}
+
+.project .project__tile--16x9 img {
+  aspect-ratio: 16 / 9;
+}
+
+.project__grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+
+.k-steps {
+  list-style: none;
+  margin: 1.5rem 0 2rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--grid-gap);
+  counter-reset: step;
+}
+
+.k-steps li {
+  counter-increment: step;
+  border-top: 1px solid var(--hr-line);
+  padding-top: 1rem;
+}
+
+.k-steps li::before {
+  content: "0" counter(step);
+  display: block;
+  margin-bottom: .5rem;
+  font-family: var(--font-mono, inherit);
+  opacity: .6;
+}
+
+.k-steps .project__text {
+  max-width: none;
+}
+
+
+.k-sources {
+  border-top: 1px solid var(--hr-line);
+  padding-top: 1.25rem;
+}
+
+.k-sources__list {
+  list-style: none;
+  margin: .75rem 0 0;
+  padding: 0;
+  columns: 2 22rem;
+  column-gap: var(--grid-gap);
+  font-size: .8rem;
+  line-height: 1.5;
+  opacity: .75;
+  font-family: var(--font-ibm, inherit);
+}
+
+.k-sources__list li {
+  break-inside: avoid;
+  margin-bottom: .35rem;
+}
+
+.k-cta {
+  margin-top: 1.5rem;
+}
+
+
+/* ==========================================================
+   ROUND 11
+   ========================================================== */
+
+/* ---------- desktop: home sections clear the ruler, same space on the left and right ----------
+   Raise/lower this one value to move the content in or out. The ruler itself is untouched. */
+
 @media (min-width: 701px) {
   .nav {
     justify-content: flex-end;
@@ -1968,17 +2283,17 @@ hr {
     font-size: 1.25rem;
   }
 
-  .nav__link {
-    font-size: 0.75rem;
-  }
+  
 
   /* thin stroke around the links: one long rectangle cut into 3 pieces */
   .nav__link {
-    margin: 0;
-    padding: 0.55rem 1.3rem;
-    border: 0.5px solid rgba(224, 255, 240, 0.45);
-    /* stroke thickness / colour */
-  }
+  font-size: 0.75rem;
+  margin: 0;
+  padding: 0.55rem 1.3rem;
+  border: 0.5px solid rgba(224, 255, 240, 0.45);
+  /* stroke thickness / colour */
+
+}
 
   .nav__link+.nav__link {
     border-left: 0;
@@ -1992,17 +2307,486 @@ hr {
   .nav__link:last-of-type {
     border-radius: 0 6px 6px 0;
   }
-}
-/* ---------- MOBILE MENU (menu.js): burger + full-screen overlay ---------- */
-.nav__toggle,
-.menu {
-  display: none;
+
+  .about > .container,
+  .disciplines > .container,
+  .work > .container {
+    padding-left: var(--home-inset-x);
+    padding-right: var(--home-inset-x);
+  }
 }
 
+/* ---------- phones ---------- */
+
+
+/* ---------- LIGHT MODE: inverts every colour ---------- */
+
+html.light :is(img, video, iframe):not(.hud *) { filter: invert(1) !important; }   /* flips photos back */
+
+.theme-toggle {
+  position: absolute;                 /* left position is set in menu.js, beside the name */
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nav-text);
+  font: 700 0.65rem var(--font-ibm);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.theme-toggle__track {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  border: 1px solid rgba(224, 255, 240, 0.45);
+  border-radius: 6px;                 /* track corners */
+}
+.theme-toggle__track::before {        /* the knob */
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;                 /* knob corners */
+  background: var(--nav-text);
+  transition: transform 0.25s ease;
+}
+.theme-toggle[data-on="true"] .theme-toggle__track::before { transform: translateX(20px); }
+.theme-toggle::after { content: ''; position: absolute; inset: -11px -4px; }   /* bigger tap area on phones */
+
+/* ---------- light mode: darker text (values are brighter here because the page is inverted) ---------- */
+html.light {
+  filter: invert(1);
+  background: var(--bg);
+  --text: #E0FFF0;
+  --text-muted: #C4E8D6;
+  --hud-color: rgba(224, 255, 240, 0.75);
+  --hud-color-dots: rgba(224, 255, 240, 0.5);
+  --card-button: rgba(224, 255, 240, 0.75);
+}
+html.light .footer__copyright { color: #C4E8D6; }
+html.light .micro { opacity: 1; font-weight: 400; }
+html.light .micro__dim { opacity: 0.75; }
+html.light :is(main, footer) :is(p, li, dd, dt) { --text-opacity: 1; }
+
+/* ---------- light / dark change: a soft circle spreading from the centre ---------- */
+@property --theme-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) {
+  mask-image: radial-gradient(circle at center, #000 calc(var(--theme-r) - 30vmax), transparent var(--theme-r));
+  animation: theme-spread 1.6s ease-in-out both;      /* change 1.6s for faster / slower */
+}
+@keyframes theme-spread { from { --theme-r: 0px; } to { --theme-r: 105vmax; } }
+
+
+/* ==========================================================
+   PLAYGROUND PAGE (playground.html)
+   Grid width / gaps / fade height: the :root variables just below.
+   The bend itself is tuned in the SHELL settings at the bottom of playground.html.
+   ========================================================== */
+
+.pg {
+  padding: calc(70px + clamp(40px, 8vw, 120px)) var(--gutter, 1.25rem) clamp(80px, 12vw, 180px);
+}
+.pg__intro {
+  width: var(--pg-width);
+  margin: 0 auto clamp(40px, 6vw, 96px);
+}
+.pg__label {
+  margin: 0 0 1rem;
+  font-family: var(--font-ibm);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.pg__title {
+  margin: 0;
+  font-family: var(--hero-font);
+  font-size: clamp(2.6rem, 8vw, 8rem);
+  font-weight: 700;
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+}
+.pg__text {
+  max-width: 40ch;
+  margin: 1.25rem 0 0;
+  font-family: var(--font-ibm);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* two-column masonry: tiles keep their own shape */
+.pg__slot {                         /* keeps the grid's space in the page; the grid itself is drawn in the bending layer */
+  width: var(--pg-width);
+  margin: 0 auto;
+}
+.pg__grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  columns: 2;
+  will-change: transform;
+  column-gap: var(--pg-gap);
+}
+.pg__tile {
+  margin: 0 0 var(--pg-gap);
+  break-inside: avoid;
+  overflow: hidden;
+  border-radius: var(--pg-radius);
+  background: rgba(224, 255, 240, 0.04);    /* shows while an image loads */
+}
+.pg__tile img,
+.pg__tile video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* two layers fixed to the screen, moved together as you scroll:
+   the images layer bends and fades at the top and bottom; the text layer on top stays flat */
+.pg-stage {
+  position: fixed;
+  inset: 0;
+}
+.pg-stage--images {
+  pointer-events: none;
+  filter: url(#pg-shell);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--pg-fade), #000 calc(100% - var(--pg-fade)), transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 var(--pg-fade), #000 calc(100% - var(--pg-fade)), transparent);
+}
+.pg-scroll { position: relative; will-change: transform; }
+.pg-svg { position: absolute; width: 0; height: 0; }
+
+
+@media (max-width: 520px) {
+  .project { --tile-gap: 8px; }
+
+  .pg__grid { columns: 1; }
+}
+
+
+/* ==========================================================
+   SHELL WARP LAYERS (shell.js, home + project pages)
+   Strength is set by the --shell-... values in :root.
+   ========================================================== */
+.shell-stage,
+.shell-flat {
+  position: fixed;
+  inset: 0;
+}
+.shell-stage {
+  z-index: 0;                         /* the bend itself is a filter shell.js adds to each layer */
+}
+.shell-stage--over { pointer-events: none; }               /* the home cover's own layer: only the cover itself takes clicks */
+.shell-stage--over .shell-scroll > * { pointer-events: auto; }
+.shell-flat {
+  z-index: 1;                         /* flat parts sit just above the bending page, under the fluid, nav and HUD */
+  pointer-events: none;
+}
+.shell-scroll {
+  position: relative;
+  will-change: transform;
+}
+.shell-svg { position: absolute; width: 0; height: 0; }
+.shell-stage [data-shell-sticky] {   /* shell.js does the sticking now */
+  position: relative !important;
+  top: auto !important;
+}
+.shell-placeholder {                 /* invisible copy that keeps a lifted element's space */
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.shell-ctx { display: contents !important; }
+.shell-ctx::before,
+.shell-ctx::after { content: none !important; }
+.shell-lifted {
+  position: absolute !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+
+/* ==========================================================
+   ROUND: page fade, camera path, about on the right, projects grid
+   ========================================================== */
+
+
+/* ---------- fade at the top and bottom of the screen ----------
+   Two colour gradients over the page (under the nav, HUD and fluid), added by shell.js. */
+.shell-fade {
+  --fade-c: var(--shell-fade-color-dark);
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+html.light .shell-fade { --fade-c: var(--shell-fade-color-light); }
+.project-page .shell-fade { display: none; }   /* the fade is on the home page only (remove this line to bring it back on project pages) */
+.shell-fade--top {
+  top: 0;
+  height: var(--shell-fade-top);
+  background: linear-gradient(to bottom, rgba(var(--fade-c), calc(1 - var(--shell-fade-edge))), rgba(var(--fade-c), 0));
+}
+.shell-fade--bottom {
+  bottom: 0;
+  height: var(--shell-fade-bottom);
+  background: linear-gradient(to top, rgba(var(--fade-c), calc(1 - var(--shell-fade-edge))), rgba(var(--fade-c), 0));
+}
+/* light mode flips every colour, so flip this one back: it then shows as exactly the colour you set */
+html.light .shell-fade--top { background: linear-gradient(to bottom, rgb(from rgb(var(--fade-c)) calc(255 - r) calc(255 - g) calc(255 - b) / calc(1 - var(--shell-fade-edge))), rgb(from rgb(var(--fade-c)) calc(255 - r) calc(255 - g) calc(255 - b) / 0)); }
+html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rgb(var(--fade-c)) calc(255 - r) calc(255 - g) calc(255 - b) / calc(1 - var(--shell-fade-edge))), rgb(from rgb(var(--fade-c)) calc(255 - r) calc(255 - g) calc(255 - b) / 0)); }
+
+/* ---------- about on the right ---------- */
+.about > .container {
+  width: var(--about-width);
+  max-width: none;
+  margin-left: var(--about-left);
+  margin-right: 0;
+}
+.about .about__headline { max-width: none; font-size: var(--about-right-headline); }
+.about .about__cols { grid-template-columns: repeat(var(--about-cols), minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .project__grid, .project__grid--2 { grid-template-columns: repeat(2, 1fr); }
+  .project__split { grid-template-columns: 1fr; }
+  .project__embed { margin: 0 auto; }
+
+  .k-split { display: block; }
+  .k-split > .k-copy { margin-top: 1.25rem; }
+  .k-row4 { grid-template-columns: repeat(2, 1fr); }
+  .k-num-item { grid-template-columns: auto 1fr; }
+
+  
+  
+  .about__col { font-size: 0.9rem; }
+
+  .project { --project-hero-width: 100%; }
+  .project .project__title,
+  .project .project__tag,
+  .project .project__story,
+  .project .project__meta { grid-column: 1 / -1; grid-row: auto; }
+  .project .project__story { margin: 1rem 0 2rem; }
+ .k-row3 { grid-template-columns: repeat(2, 1fr); } 
+  .about__headline {
+  margin-left: 0;
+  max-width: none;
+}
+  .about__cols {
+  gap: 1.25rem;
+  margin-left: 0;
+  max-width: none;
+  grid-template-columns: 1fr;
+}
+
+  .about > .container { width: auto; margin-left: 0; }
+  .about .about__headline { font-size: var(--about-headline-size); }
+  .about .about__cols { grid-template-columns: 1fr; }
+}
+
+/* ---------- projects grid: cards with a glass background, image on top, info below ---------- */
+.projs {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--proj-columns), minmax(0, 1fr));
+  gap: var(--proj-grid-gap);
+}
+.proj {
+  --shell-glass-blur: var(--proj-panel-blur);   /* with the shell warp on, shell.js draws this blur (backdrop-filter can't see through the bend) */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column-reverse;        /* the image comes first visually, the info panel below it */
+  gap: var(--proj-panel-pad);
+  padding: var(--proj-panel-pad);
+  background: var(--proj-panel-bg);
+  -webkit-backdrop-filter: blur(var(--proj-panel-blur));
+          backdrop-filter: blur(var(--proj-panel-blur));
+  border: var(--proj-panel-border);
+  border-radius: var(--proj-panel-radius);
+  color: inherit;
+  text-decoration: none;
+}
+.proj__panel {
+  display: flex;
+  flex-direction: column;
+}
+.proj__label {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-ibm);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.proj__title {
+  margin: 0 0 1.1rem;
+  font-family: var(--hero-font);
+  font-size: var(--proj-title-size);
+  font-weight: 700;
+  line-height: var(--proj-title-leading);
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+}
+.proj__meta {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0 0 1.4rem;
+  font-family: var(--font-ibm);
+  font-size: 0.66rem;
+}
+.proj__meta > div { display: grid; grid-template-columns: 4.5em 1fr; gap: 1em; }
+.proj__meta dt { margin: 0; text-transform: uppercase; color: var(--text-muted); }
+.proj__meta dd { margin: 0; color: var(--text); }
+.proj__link {
+  align-self: flex-start;
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-ibm);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+}
+.proj__media {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: var(--proj-media-ratio);
+  overflow: hidden;
+  border-radius: var(--proj-media-radius);
+}
+.proj__media img,
+.proj__media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.proj__video,
+.proj__gif { opacity: 0; transition: opacity 0.4s ease; }
+.proj:hover .proj__video,
+.proj:hover .proj__gif,
+.proj:focus-visible .proj__video,
+.proj:focus-visible .proj__gif { opacity: 1; }      /* hover plays the video / GIF, like the old cards */
+.proj:hover .proj__link { color: var(--accent); }
 @media (max-width: 700px) {
-  .nav__link {
+  :root {
+  --hud-inset-x: 6vw;
+  --hud-inset-y: 7vw;
+  --hud-ruler-inset-x: 2.3vw;
+  --hud-size: 0.8rem;
+  --scroll-height: 160px;
+  --scroller-dot-size: 1px;
+  --clock-label-display: none;
+  --clock-pad: 0.3rem 0.6rem;
+  --social-size: 5vw;
+  --section-space: 80px;
+  --gutter: 11vw;
+  --pg-width: 100%;
+  --pg-gap: 10px;
+}
+
+.hud__frame {
+  position: absolute;
+  inset: 3vw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud__social, .hud__dot, .hud__dot-label { transition: none; }
+}
+
+  .grid { grid-template-columns: 1fr; }   /* 1 per row on phones */
+  
+  .about { width: 100%; }
+
+
+  
+
+  /* same breakpoint as your home page grid */
+  .project__intro {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .project__title,
+  .project__meta,
+  .project__story {
+    grid-column: 1;
+    grid-row: inherit;
+  }
+
+  .project__row,
+  .project__row--reverse {
+    grid-template-columns: 1fr;
+  }
+
+  .project__row .project__media,
+  .project__row .project__text,
+  .project__row--reverse .project__media,
+  .project__row--reverse .project__text {
+    grid-column: 1;
+    grid-row: inherit;
+  }
+
+  .project__pair {
+    grid-template-columns: 1fr;
+  }
+
+
+  .project .project__row,
+  .project .project__row--reverse {
+    display: block;
+    /* removes the 12-column grid, so the column numbers stop applying */
+  }
+
+  .project .project__row .project__media {
+    margin-bottom: var(--grid-gap);
+    /* space between the image and its text */
+  }
+
+  
+
+  .footer {
+    padding-left: 11vw;
+    padding-right: 11vw;
+  }
+
+  .nav {
+    justify-content: flex-end;
+    padding-right: calc(var(--hud-inset-x) + 0.4rem);
+  }
+
+  
+
+  
+
+  .micro--hide-sm {
     display: none;
   }
+
+  /* phones keep the name + intro only */
+  .micro--intro {
+    --x: 11vw !important;
+    --y: 20% !important;
+  }
+
+  .nav__link {
+  font-size: 0.7rem;
+  margin: 0 0.2rem;
+  letter-spacing: 0;
+  display: none;
+}
 
   /* the links move into the overlay */
   .nav__brand span {
@@ -2010,10 +2794,7 @@ hr {
   }
 
   /* name stacked: JUSTIN / LUKE */
-  .nav__brand {
-    font-size: 0.85rem;
-    text-shadow: 0 0 4px rgba(8, 8, 8, 0.32);
-  }
+  
 
   /* shadow 20% lighter on phones */
   .nav__toggle {
@@ -2128,208 +2909,7 @@ hr {
     .menu__info span {
       color: var(--text-muted);
     }
-    }
-/* ---------- HERO TAGLINE on phones: bigger, 3 stacked lines, higher up (clear of the browser's bottom bar) ---------- */
-@media (max-width: 600px) {
-  .hero__tagline {
-    font-size: 10.5vw;                               /* raise for a bigger tagline */
-    line-height: 0.9;
-    bottom: 20vh;                                    /* fallback */
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 27svh);   /* distance from the bottom of the screen; raise to move it up */
-  }
-  .hero__tagline br { display: none; }
-  .hero__tagline span { display: block; }
-}
-
-/* ---------- footer buttons: simple colour fade only (the old "transition: all" was also animating the warp, which caused the glitching) ---------- */
-.button--inline {
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-
-.button--inline:hover {
-  transform: none;
-  border-color: var(--hud-accent);
-}
-
-.socials-footer__link {
-  transition: opacity 0.25s ease, color 0.25s ease;
-}
-
-.socials-footer__link:hover {
-  transform: none;
-}
-
-.socials-footer__link svg {
-  transition: opacity 0.25s ease, fill 0.25s ease, color 0.25s ease;
-}
-
-
-.project,
-.footer {
-  overflow-x: clip;
-}
-
-/* the enlarged noise layer must not add a sideways scrollbar */
-.project::before,
-.footer::before {
-  scale: calc(1 + var(--warp-bg) * max(var(--scroll-v, 0), calc(var(--scroll-v, 0) * -1)));
-  transform: perspective(var(--warp-perspective)) rotateX(calc(var(--scroll-v, 0) * var(--warp-bg-tilt) * -1));
-  will-change: transform, scale;
-}
-
-/* ---------- project images: show the WHOLE image inside its 1:1 / 3:4 / 4:3 box (no cropping) ----------
-   To crop to fill instead, set --image-fit: cover */
-.project { --image-fit: contain; }
-.project .project__hero img,
-.project .project__hero video,
-.project .project__tile img,
-.project .project__tile.k-img img { object-fit: var(--image-fit); }
-
-/* ---------- Vimeo video on Touch Echo: no border, autoplay + loop ---------- */
-.project { --video-width: min(100%, 44rem); --video-ratio: 1 / 1; }   /* size + shape of the video box */
-.k-video { display: flex; justify-content: center; }
-
-.k-video__wrap { width: var(--video-width); display: flex; flex-direction: column; }   /* holds the sound switch above the frame */
-.k-video__frame { width: 100%; aspect-ratio: var(--video-ratio); background: #000; border: 0; }
-.k-video__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
-
-
-/* ==========================================================
-   ROUND 7
-   ========================================================== */
-
-/* ---------- optical polish + text opacity (everything except the hero) ----------
-   Body text 90%, headings 80%, so the texture shows through a little. Change the two numbers. */
-:root { --body-opacity: 0.9; --heading-opacity: 0.8; }
-main, footer {
-  font-kerning: normal;
-  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-:is(main, footer) :is(h1, h2, h3) { text-wrap: balance; }            /* even line lengths, no lonely last word */
-:is(main, footer) :is(p, li, dd) { text-wrap: pretty; }              /* avoids a single orphan word on the last line */
-:is(main, footer) :is(p, li, dd, dt) { --text-opacity: var(--body-opacity); opacity: var(--text-opacity); }
-:is(main, footer) :is(h1, h2, h3):not(.footer__title) { --text-opacity: var(--heading-opacity); opacity: var(--text-opacity); }
-
-/* ---------- about: label stays left, the text block moves right (like the old centred box) ---------- */
-.about { --about-offset: 30%; }                                       /* how far from the left the headline + columns start */
-.about__headline { margin-left: var(--about-offset); max-width: min(var(--about-headline-width), calc(100% - var(--about-offset))); }
-.about__cols { margin-left: var(--about-offset); grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: calc(100% - var(--about-offset)); }
-@media (max-width: 900px) {
-  .about__headline { margin-left: 0; max-width: none; }
-  .about__cols { margin-left: 0; max-width: none; grid-template-columns: 1fr; }
-}
-
-/* ---------- home project cards: uppercase descriptions ---------- */
-
-
-/* ---------- project pages ---------- */
-.project {
-  --project-gap: clamp(120px, 16vw, 280px);     /* empty space between sections (and above the first image / video) */
-  --k-space: var(--project-gap);
-  --tile-section-space: var(--project-gap);
-  --project-hero-ratio: 14 / 9;                 /* hero shape, measured from your reference screenshot (it is 1.56:1, a bit wider than 4:3) */
-  --project-hero-pos: 50% 50%;                  /* which part of the hero stays visible: e.g. 50% 30% */
-  --image-fit: cover;                           /* images fill their box (no bars). contain = show the whole image with bars */
-  --video-ratio: 1080 / 1214;                   /* the Vimeo video's real shape, so there are no black bars */
-  padding-bottom: var(--project-gap);
-}
-.project .project__hero img, .project .project__hero video { object-position: var(--project-hero-pos); }
-.project .project__tile--fit img { object-fit: contain; }   /* tiles you marked "--fit" keep showing the whole image */
-
-
-.warp {
-  scale:
-    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5)) calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
-  translate:
-    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift)) calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
-  rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
-}
-
-.warp--media {
-  scale:
-    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5)) calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
-  translate:
-    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift)) calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
-  rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
-}
-
-/* ==========================================================
-   ROUND 8
-   ========================================================== */
-
-/* ---------- DISCIPLINES (layout + sizes from your screenshot) ----------
-   Edit the words in index.html. Sizes: --disc-size (title), list width: --disc-width. */
-.disciplines {
-  --disc-size: clamp(1.5rem, 4.15vw, 6.5rem);     /* big titles */
-  --disc-width: min(64vw, 60%);                  /* how wide the list is */
-  --disc-line: rgba(224, 255, 240, 0.16);         /* hairlines between rows */
-  margin: clamp(80px, 14vw, 220px) 0;
-}
-.disciplines .about__label {
-  margin-bottom: clamp(2rem, 5.6vw, 5.6rem);
-}
-
-.disciplines__list {
-  width: var(--disc-width);
-  border-top: 1px solid var(--disc-line);
-}
-
-.disc {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2.6rem 1fr;
-  align-items: baseline;
-  padding: 0.14em 0;
-  font-size: var(--disc-size);
-  line-height: 1;
-  border-bottom: 1px solid var(--disc-line);
-}
-
-.disc__num {
-  font-family: var(--font-ibm);
-  font-size: 0.7rem;
-  letter-spacing: 0.02em;
-  color: var(--text-muted);
-}
-
-.disc__title {
-  font-family: var(--hero-font);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: var(--text-subtitle);
-  opacity: var(--disc-o, 0.15);
-  /* set while scrolling by reveal.js: 30% at the edges, 90% at the middle of the screen */
-  transition: opacity 0.4s ease;
-}
-
-.disc__note {
-  /* small caption on the right, appears on hover */
-  position: absolute;
-  right: 0;
-  bottom: calc(var(--disc-size) * 0.3);
-  font-family: var(--font-ibm);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-subtitle);
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-/*
-.disc:hover .disc__title {
-  opacity: 0;
-}
-*/
-/* the row under the mouse lights up 
-.disc:hover .disc__note {
-  opacity: 0;
-}
-*/
-@media (max-width: 700px) {
+    
   .disciplines {
     --disc-width: 100%;
     --disc-size: 8vw;
@@ -2338,228 +2918,29 @@ main, footer {
   .disc {
     grid-template-columns: 2.2rem 1fr;
   }
-
-  .disc__note {
-    display: none;
-  }
+.disc__note {
+  display: none;
 }
 
-
-/* ==========================================================
-   ROUND 9
-   ========================================================== */
-
-/* ---------- "Next project" button at the end of each project page ---------- */
-.next-project-wrap { margin-top: var(--project-gap); text-align: center; }
-.next-project-wrap { grid-column: 1 / -1; }
-/* "Next project": starts filled, fades to the thin outline on hover (class button--inline gives the footer-button shape) */
-.next-project.button--inline {
-  background-color: var(--hud-accent);
-  color: var(--text);                               /* light text */
-  border: 1px solid var(--hud-accent);              /* keeps the thin 1px stroke */
-  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
-}
-.next-project.button--inline:hover,
-.next-project.button--inline:focus-visible {
-  background-color: transparent;
-  color: var(--card-button);
-  border-color: var(--card-button);
+.project .project__meta dt {
+  color: var(--text);
+  --text-opacity: 0.9;
 }
 
-
-/* ==========================================================
-   ROUND 10
-   ========================================================== */
-
-/* ---------- project cards: image rests at 85%, video comes in to 100%, rest of the window darkens like a soft vignette ---------- */
-.card__image { opacity: 0.85; }
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1;                       /* over the page, under the nav and HUD */
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.4) 100%);   /* last number = how dark the edges get */
-  opacity: 0;
-  transition: opacity 0.7s ease;
-}
-body:has(.card:hover)::after { opacity: 1; }
-
-/* ---------- "click and drag" hint: same mouse icon as the scroll hint, but the dot slides sideways ---------- */
-.micro__mouse--drag::after { top: 50%; margin-top: -1.5px; animation: micro-drag 1.8s ease-in-out infinite; }
-@keyframes micro-drag {
-  0%, 100% { transform: translateX(-3px); opacity: 1; }
-  50%      { transform: translateX(3px);  opacity: 0.6; }
+.footer__title {
+  line-height: 1;
 }
 
-/* ---------- sound switch above the videos (sound.js) ---------- */
-.k-sound {
-  align-self: flex-end;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.6rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font-family: var(--font-ibm);
-  font-size: var(--micro-size, 0.7rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--hud-color);
-  transition: color 0.3s ease;
-}
-.k-sound:hover, .k-sound[aria-pressed="true"] { color: var(--accent); }
-.k-sound__icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.k-sound__waves { display: none; }
-.k-sound[aria-pressed="true"] .k-sound__waves { display: inline; }
-.k-sound[aria-pressed="true"] .k-sound__mute  { display: none; }
-
-/* ---------- phones: the meta labels (dt) at 90% ---------- */
-@media (max-width: 700px) {
-  .project .project__meta dt { color: var(--text); --text-opacity: 0.9; }
-}
-
-
-/* ==========================================================
-   ROUND 11
-   ========================================================== */
-
-/* ---------- micrograph positions come from the --micro-... values at the top of .hero__micro ---------- */
-.micro--list   { --x: var(--micro-list-x);   --y: var(--micro-list-y); }
-.micro--scroll { --x: var(--micro-scroll-x); --y: var(--micro-scroll-y); }
-.micro--drag   { --x: var(--micro-drag-x);   --y: var(--micro-drag-y); }      /* after --scroll so it wins */
-
-/* ---------- scroll hint icon: two thin down-arrows that ripple downward ---------- */
-.micro__arrows { display: flex; flex-direction: column; align-items: center; width: 14px; height: 22px; flex: none; }
-.micro__arrows i {
-  display: block;
-  width: 7px;
-  height: 7px;
-  margin-top: -2px;
-  border-right: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  transform: rotate(45deg);
-  opacity: 0;
-  animation: micro-arrow 1.6s ease-in-out infinite;
-}
-.micro__arrows i:nth-child(2) { animation-delay: 0.25s; }     /* second arrow follows the first */
-@keyframes micro-arrow {
-  0%   { opacity: 0; translate: 0 -4px; }
-  45%  { opacity: 1; }
-  100% { opacity: 0; translate: 0 5px; }
-}
-
-/* ---------- footer: Instagram icon drawn bigger so it matches X and LinkedIn ---------- */
-.socials-footer__link svg.icon-stroke { scale: 1.28; stroke-width: 1.6; }
-
-/* ---------- phones: "Get in Touch" lines sit close together ---------- */
-@media (max-width: 700px) {
-  .footer__title { line-height: 1; }      /* raise for a bigger gap between the two lines */
-}
-
-
-/* ===== ROUND 15: project page additions (Touch Echo / Signal Drift write-ups) =====
-   --16x9 modifiers show 16:9 screenshots without cropping them to 4:3.
-   .k-steps = numbered process list on Signal Drift. .k-sources = small citation list. .k-cta = link button under text. */
-.k-pair--16x9 .project__tile.k-img img {
-  aspect-ratio: 16 / 9;
-}
-
-.project .project__tile--16x9 img {
-  aspect-ratio: 16 / 9;
-}
+/* raise for a bigger gap between the two lines */
 
 .project__grid--3 {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-@media (max-width: 700px) {
-  .project__grid--3 {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: 1fr;
 }
 
 .k-steps {
-  list-style: none;
-  margin: 1.5rem 0 2rem;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--grid-gap);
-  counter-reset: step;
-}
-
-.k-steps li {
-  counter-increment: step;
-  border-top: 1px solid var(--hr-line);
-  padding-top: 1rem;
-}
-
-.k-steps li::before {
-  content: "0" counter(step);
-  display: block;
-  margin-bottom: .5rem;
-  font-family: var(--font-mono, inherit);
-  opacity: .6;
-}
-
-.k-steps .project__text {
-  max-width: none;
-}
-
-@media (max-width: 700px) {
-  .k-steps {
     grid-template-columns: 1fr;
   }
-}
 
-.k-sources {
-  border-top: 1px solid var(--hr-line);
-  padding-top: 1.25rem;
-}
-
-.k-sources__list {
-  list-style: none;
-  margin: .75rem 0 0;
-  padding: 0;
-  columns: 2 22rem;
-  column-gap: var(--grid-gap);
-  font-size: .8rem;
-  line-height: 1.5;
-  opacity: .75;
-  font-family: var(--font-ibm, inherit);
-}
-
-.k-sources__list li {
-  break-inside: avoid;
-  margin-bottom: .35rem;
-}
-
-.k-cta {
-  margin-top: 1.5rem;
-}
-
-
-/* ==========================================================
-   ROUND 11
-   ========================================================== */
-
-/* ---------- desktop: home sections clear the ruler, same space on the left and right ----------
-   Raise/lower this one value to move the content in or out. The ruler itself is untouched. */
-:root { --home-inset-x: max(4.5rem, 5vw); }
-@media (min-width: 701px) {
-  .about > .container,
-  .disciplines > .container,
-  .work > .container {
-    padding-left: var(--home-inset-x);
-    padding-right: var(--home-inset-x);
-  }
-}
-
-/* ---------- phones ---------- */
-@media (max-width: 700px) {
   /* hide every hero micrograph (name/intro included) */
   .hero__micro { display: none; }
 
@@ -2568,72 +2949,21 @@ body:has(.card:hover)::after { opacity: 1; }
   .project .project__title--long { font-size: 10.5vw; }
 
   /* nav brand (JUSTIN / LUKE): 25% bigger than the old 0.85rem */
-  .nav__brand { font-size: 1.0625rem; }
+  .nav__brand {
+  left: calc(var(--hud-inset-x) + 0.6rem);
+  text-shadow: 0 0 4px rgba(8, 8, 8, 0.32);
+  font-size: 1.0625rem;
+}
 
   /* home cards start at full opacity (no hover on phones) */
   .card__image { opacity: 1; }
+
+  
+
+  .projs { grid-template-columns: 1fr; }
+  .proj { gap: 1.1rem; padding: 1rem; }
+  .proj__title { font-size: 9vw; }
 }
 
-/* ---------- LIGHT MODE: inverts every colour ---------- */
-html.light { filter: invert(1); background: var(--bg); }
-html.light :is(img, video, iframe):not(.hud *) { filter: invert(1) !important; }   /* flips photos back */
-
-.theme-toggle {
-  position: absolute;                 /* left position is set in menu.js, beside the name */
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--nav-text);
-  font: 700 0.65rem var(--font-ibm);
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.theme-toggle__track {
-  position: relative;
-  width: 42px;
-  height: 22px;
-  border: 1px solid rgba(224, 255, 240, 0.45);
-  border-radius: 6px;                 /* track corners */
-}
-.theme-toggle__track::before {        /* the knob */
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;                 /* knob corners */
-  background: var(--nav-text);
-  transition: transform 0.25s ease;
-}
-.theme-toggle[data-on="true"] .theme-toggle__track::before { transform: translateX(20px); }
-.theme-toggle::after { content: ''; position: absolute; inset: -11px -4px; }   /* bigger tap area on phones */
-
-/* ---------- light mode: darker text (values are brighter here because the page is inverted) ---------- */
-html.light {
-  --text: #E0FFF0;
-  --text-muted: #C4E8D6;
-  --hud-color: rgba(224, 255, 240, 0.75);
-  --hud-color-dots: rgba(224, 255, 240, 0.5);
-  --card-button: rgba(224, 255, 240, 0.75);
-}
-html.light .footer__copyright { color: #C4E8D6; }
-html.light .micro { opacity: 1; font-weight: 400; }
-html.light .micro__dim { opacity: 0.75; }
-html.light :is(main, footer) :is(p, li, dd, dt) { --text-opacity: 1; }
-
-/* ---------- light / dark change: a soft circle spreading from the centre ---------- */
-@property --theme-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
-::view-transition-old(root),
-::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) {
-  mask-image: radial-gradient(circle at center, #000 calc(var(--theme-r) - 30vmax), transparent var(--theme-r));
-  animation: theme-spread 1.6s ease-in-out both;      /* change 1.6s for faster / slower */
-}
-@keyframes theme-spread { from { --theme-r: 0px; } to { --theme-r: 105vmax; } }
+/* glass panels inside the shell warp: shell.js blurs the hero behind them instead (see data-shell-glass in shell.js) */
+.shell-on [data-shell-glass] { -webkit-backdrop-filter: none; backdrop-filter: none; }

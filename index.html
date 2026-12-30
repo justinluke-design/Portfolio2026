@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="reveal.js"></script>
   <script src="warp.js" defer></script>   <!-- scroll warp: images + text (not the HUD) -->
+  <script src="shell.js" defer></script>   <!-- shell warp: the whole page bends at the top and bottom of the screen -->
   <script src="hud.js" defer></script>
   <script src="cursor.js" defer></script>
   <script src="menu.js" defer></script>
@@ -72,23 +73,24 @@
   <a class="nav__brand" href="#home" aria-label="Justin Luke, home"><span>Justin</span> <span>Luke</span></a>
   <a class="nav__link" href="#work">Work</a>
   <a class="nav__link" href="#about">About</a>
+  <a class="nav__link" href="playground.html">Playground</a>
   <a class="nav__link" href="#contact">Contact</a>
 </nav>
 
 
 <!-- HUD: built by hud.js (edit the clock, socials and scroller dots there) -->
 
-<div class="home-hero" id="home"></div>
+<div class="home-hero" id="home" data-shell-bend></div>
 
   <!-- 1. HERO: the canvas fills this; text sits on top of it -->
-  <header class="hero">
+  <header class="hero" data-shell-bend data-shell-sticky>
     <canvas id="hero-canvas" class="hero__canvas"></canvas>
     <div class="hero__text">
       <h1 class="hero__title">JUSTIN LUKE</h1>
       <p class="hero__subtitle">Interaction &amp; 3D Designer</p>
     </div>
 
-    <p class="hero__tagline"><span class="tag-1">Exploring</span><br>
+    <p class="hero__tagline" data-shell-flat="hole">   <!-- stays flat (shell.js) --><span class="tag-1">Exploring</span><br>
       <span class="tag-2">Hybrid</span> 
       <span class="tag-3">Presence</span></p>
 
@@ -120,7 +122,7 @@
 
   </header>
 
-  <div class="cover">
+  <div class="cover" data-shell-bend data-shell-cover>
   <main>
     <!-- 2. ABOUT -->
     <section class="about" id="about">
@@ -141,83 +143,99 @@
       <div class="container">
         <p class="about__label">[02] Disciplines</p>
         <div class="disciplines__list">
-          <div class="disc"><span class="disc__num">[01]</span><span class="disc__title">Interaction</span><span class="disc__note">Touch and sound</span></div>
-          <div class="disc"><span class="disc__num">[02]</span><span class="disc__title">Experience</span><span class="disc__note">Sensory spaces</span></div>
-          <div class="disc"><span class="disc__num">[03]</span><span class="disc__title">3D</span><span class="disc__note">Space, light and material</span></div>
-          <div class="disc"><span class="disc__num">[04]</span><span class="disc__title">Motion</span><span class="disc__note">Time and rhythm</span></div>
-          <div class="disc"><span class="disc__num">[05]</span><span class="disc__title">Audio-Visual</span><span class="disc__note">Engagement</span></div>
-          <div class="disc"><span class="disc__num">[06]</span><span class="disc__title">Generative</span><span class="disc__note">Creative technology</span></div>
+          <div class="disc"><span class="disc__num">[01]</span><button class="disc__title" type="button" aria-expanded="false" aria-controls="disc-1">Interaction</button><span class="disc__note">Touch and sound</span><div class="disc__panel" id="disc-1"><div><p class="disc__text">Installations and interfaces that respond to touch, gesture and sound, using motion tracking to bridge the digital and the physical.</p></div></div></div>
+          <div class="disc"><span class="disc__num">[02]</span><button class="disc__title" type="button" aria-expanded="false" aria-controls="disc-2">Experience</button><span class="disc__note">Sensory spaces</span><div class="disc__panel" id="disc-2"><div><p class="disc__text">Immersive, sensory spaces built with projection and real-time 3D, where the room becomes part of the piece.</p></div></div></div>
+          <div class="disc"><span class="disc__num">[03]</span><button class="disc__title" type="button" aria-expanded="false" aria-controls="disc-3">3D</button><span class="disc__note">Space, light and material</span><div class="disc__panel" id="disc-3"><div><p class="disc__text">Modelling, environments and rendering, with close attention to space, light and material.</p></div></div></div>
+          <div class="disc"><span class="disc__num">[04]</span><button class="disc__title" type="button" aria-expanded="false" aria-controls="disc-4">Motion</button><span class="disc__note">Time and rhythm</span><div class="disc__panel" id="disc-4"><div><p class="disc__text">Animation and motion graphics built around time and rhythm, for campaigns, events and screens.</p></div></div></div>
+          <div class="disc"><span class="disc__num">[05]</span><button class="disc__title" type="button" aria-expanded="false" aria-controls="disc-5">Audio-Visual</button><span class="disc__note">Engagement</span><div class="disc__panel" id="disc-5"><div><p class="disc__text">Audio-reactive visuals and lighting for live events and performances.</p></div></div></div>
+          <div class="disc"><span class="disc__num">[06]</span><button class="disc__title" type="button" aria-expanded="false" aria-controls="disc-6">Generative</button><span class="disc__note">Creative technology</span><div class="disc__panel" id="disc-6"><div><p class="disc__text">Real-time generative systems and creative technology, from first prototype to finished piece.</p></div></div></div>
         </div>
       </div>
     </section>
+    <script>
+      // click a discipline to read about it; one open at a time
+      document.querySelector('.disciplines__list').addEventListener('click', (e) => {
+        const row = e.target.closest('.disc');
+        if (!row) return;
+        const hit = row.querySelector('.disc__title');
+        const open = hit.getAttribute('aria-expanded') !== 'true';
+        document.querySelectorAll('.disc__title').forEach((t) => t.setAttribute('aria-expanded', String(t === hit && open)));
+      });
+    </script>
 
-    <!-- 3. WORK GRID: copy a <a class="card"> block to add a project -->
+    <!-- 3. WORK: the project grid below -->
     <section class="work" id="work">
       <div class="container">
         <p class="about__label">[03] Selected Work</p>
     
   
 
-        <div class="grid">
-          <a class="card" href="projects/touch-echo.html">
-            <div class="card__header">
-              <h3 class="card__title">Touch Echo</h3>
-              <span class="card__button">View project <span aria-hidden="true">↗</span></span>
+        <!-- PROJECTS (grid): each <a class="proj"> is one card, image on top and info below.
+             Copy a block to add one. Sizes + glass: the --proj-... values in style.css -->
+        <div class="projs">
+          <a class="proj" data-shell-glass href="projects/touch-echo.html">
+            <div class="proj__panel">
+              <p class="proj__label">01 — Interaction, Experience</p>
+              <h3 class="proj__title">Touch Echo</h3>
+              <dl class="proj__meta">
+                <div><dt>Role</dt><dd>Interaction Design Student</dd></div>
+                <div><dt>Year</dt><dd>2026</dd></div>
+              </dl>
+              <span class="proj__link">View project <span aria-hidden="true">↗</span></span>
             </div>
-            <div class="card__media">
-              <img class="card__image" src="images/touch-echo/TouchEcho.png" alt="Touch Echo">
-              <video class="card__video" src="video/TouchEcho.mp4" muted loop playsinline
-                preload="metadata"></video>
+            <div class="proj__media">
+              <img class="proj__image" src="images/touch-echo/TouchEcho.png" alt="Touch Echo">
+              <video class="proj__video" src="video/TouchEcho.mp4" muted loop playsinline preload="metadata"></video>
             </div>
-            <p class="card__meta">Hand gestures drive sound, and sound drives generative visuals.</p>
-            <hr>
           </a>
 
-
-
-          <a class="card card--signal-drift" href="projects/signal-drift.html">
-            <div class="card__header">
-              <h3 class="card__title">Signal Drift</h3>
-              <span class="card__button">View project <span aria-hidden="true">↗</span></span>
+          <a class="proj" data-shell-glass href="projects/signal-drift.html">
+            <div class="proj__panel">
+              <p class="proj__label">02 — Interactive Interface, Experience</p>
+              <h3 class="proj__title">Signal Drift</h3>
+              <dl class="proj__meta">
+                <div><dt>Role</dt><dd>Interaction Design Student</dd></div>
+                <div><dt>Year</dt><dd>2026</dd></div>
+              </dl>
+              <span class="proj__link">View project <span aria-hidden="true">↗</span></span>
             </div>
-            <div class="card__media">
-              <img class="card__image" src="images/signal-drift/SignalDrift.png" alt="Signal Drift">
-              <video class="card__video" src="video/SignalDrift.mp4" muted loop playsinline
-                preload="metadata"></video>
+            <div class="proj__media">
+              <img class="proj__image" src="images/signal-drift/SignalDrift.png" alt="Signal Drift">
+              <video class="proj__video" src="video/SignalDrift.mp4" muted loop playsinline preload="metadata"></video>
             </div>
-            <p class="card__meta">Tuning a radio dial through a field of floating static, inspired by Rinse FM.</p>
-            <hr>
           </a>
 
-
-          
-<a class="card" href="projects/pucker-up.html">
-            <div class="card__header">
-              <h3 class="card__title">Pucker Up!</h3>
-              <span class="card__button">View project <span aria-hidden="true">↗</span></span>
+          <a class="proj" data-shell-glass href="projects/pucker-up.html">
+            <div class="proj__panel">
+              <p class="proj__label">03 — Physical Installation, Digital Content</p>
+              <h3 class="proj__title">Pucker Up!</h3>
+              <dl class="proj__meta">
+                <div><dt>Role</dt><dd>Experiential Visual Designer</dd></div>
+                <div><dt>Year</dt><dd>2024</dd></div>
+              </dl>
+              <span class="proj__link">View project <span aria-hidden="true">↗</span></span>
             </div>
-            <div class="card__media">
-              <img class="card__image" src="images/pucker-up/PuckerUp.png" alt="Pucker Up!">
-              <video class="card__video" src="video/PuckerUp.mp4" muted loop playsinline
-                preload="metadata"></video>
+            <div class="proj__media">
+              <img class="proj__image" src="images/pucker-up/PuckerUp.png" alt="Pucker Up!">
+              <video class="proj__video" src="video/PuckerUp.mp4" muted loop playsinline preload="metadata"></video>
             </div>
-            <p class="card__meta">Live audio-reactive visuals and lighting for a queer dance party series.</p>
-            <hr>
           </a>
 
-          <a class="card" href="projects/dayforce.html">
-            <div class="card__header">
-              <h3 class="card__title">Dayforce</h3>
-              <span class="card__button">View project <span aria-hidden="true">↗</span></span>
+          <a class="proj" data-shell-glass href="projects/dayforce.html">
+            <div class="proj__panel">
+              <p class="proj__label">04 — Internship, Brand Design</p>
+              <h3 class="proj__title">Dayforce</h3>
+              <dl class="proj__meta">
+                <div><dt>Role</dt><dd>Digital Design Intern</dd></div>
+                <div><dt>Year</dt><dd>2023</dd></div>
+              </dl>
+              <span class="proj__link">View project <span aria-hidden="true">↗</span></span>
             </div>
-            <div class="card__media">
-              <img class="card__image" src="images/dayforce/df-bg-Edited.jpg" alt="Dayforce">
-              <img class="card__gif" src="images/dayforce/dayforce.gif" alt="" aria-hidden="true">   <!-- hover animation (a GIF, so it uses card__gif, not card__video) -->
+            <div class="proj__media">
+              <img class="proj__image" src="images/dayforce/df-bg-Edited.jpg" alt="Dayforce">
+              <img class="proj__gif" src="images/dayforce/dayforce.gif" alt="" aria-hidden="true">   <!-- hover animation (a GIF) -->
             </div>
-            <p class="card__meta">Brand design for the Ceridian to Dayforce rebrand.</p>
-            <hr>
           </a>
-
         </div>
       </div>
     </section>
