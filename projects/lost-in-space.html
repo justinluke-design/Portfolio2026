@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="../reveal.js"></script>
+    <script src="../warp.js" defer></script>   <!-- scroll warp -->
+    <script src="../shell.js" defer></script>   <!-- shell warp: the page bends at the top and bottom of the screen -->
+    <script src="../hud.js" defer></script>
+    <script src="../cursor.js" defer></script>
+  <script src="../menu.js" defer></script>   <!-- mobile burger menu -->   <!-- custom cursor -->    <!-- HUD -->
+    <script src="../lightbox.js" defer></script>   <!-- click an image to view it bigger -->
+  <title>Lost in Space — Justin Luke</title>
+  <link rel="stylesheet" href="../style.css">
+ <link rel="stylesheet" href="https://use.typekit.net/ffi3mwb.css">
+    <link rel="stylesheet" href="https://use.typekit.net/lpo3bxz.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">   <!-- IBM Plex Mono (site font) -->
+  <!-- space background (same as the home hero, without the 3D model): space-bg.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="../space-bg.js"></script>
+</head>
+<body class="project-page">
+
+  <nav class="nav">
+    <a class="nav__brand" href="../index.html#home" aria-label="Justin Luke, home"><span>Justin</span><span>Luke</span></a>
+    <a class="nav__link" href="../index.html#work">Work</a>
+    <a class="nav__link" href="../index.html#about">About</a>
+    <a class="nav__link" href="../playground.html">Playground</a>
+    <a class="nav__link" href="../index.html#contact">Contact</a>
+  </nav>
+
+  <main class="project" data-shell-bend>
+
+    <div class="project__hero">
+      <img src="../images/archive/lost-in-space/lis-hero.jpg" alt="Lost in Space: a green holographic Earth with a satellite's orbit highlighted in yellow">
+    </div>
+
+    <section class="project__intro" id="overview" data-shell-flat>   <!-- title, about text + info card stay flat (shell.js) -->
+      <h1 class="project__title project__title--archive">Lost in Space</h1>
+
+      <p class="project__tag">[About the project]</p>
+
+      <div class="project__story">
+        <p class="project__lead">
+        A live 3D map of the satellites circling Earth, built from real orbital data.
+      </p>
+        <p class="project__text">
+        Thousands of satellites circle the planet at any moment, yet most people only ever see them as tables of numbers or flat maps. Lost in Space turns that data into something you can watch move: a holographic Earth with the real orbit of each satellite drawn around it.
+      </p>
+        <p class="project__text">
+        Visitors filter satellites by category, speed up time, and click any satellite to see where it is from, how high and fast it is flying, and when it launched. It is built for curious people and students, and works on a laptop and on a phone.
+      </p>
+      </div>
+
+      <dl class="project__meta">
+        <div><dt>Categories</dt><dd>Data Visualization, Interactive Web App</dd></div>
+        <div><dt>Role</dt><dd>Interaction Design Student (design + development)</dd></div>
+        <div><dt>Tools</dt><dd>three.js, satellite.js, CelesTrak API, JavaScript, GitHub Pages</dd></div>
+        <div><dt>Institution</dt><dd>Sheridan College, Oakville, ON (System Design, DESN31927)</dd></div>
+        <div><dt>Year</dt><dd>2026</dd></div>
+        <div><dt>Links</dt><dd><a href="https://justinluke-design.github.io/SpaceTracker/" target="_blank" rel="noopener">Live site</a></dd></div>
+      </dl>
+    </section>
+
+    <section class="project__section" id="gallery">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">The globe</h2>
+          <p class="project__text">The 25 newest satellites in each of six categories orbit a glowing hologram of Earth, with their positions recalculated every frame. Hovering previews a satellite, and clicking pins a card with its name, country, category, live altitude, live speed and launch date. The selected orbit turns yellow while the others fade back, so you can follow one route around the planet.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/lost-in-space/lis-01-overview.jpg"><img src="../images/archive/lost-in-space/lis-01-overview.jpg" alt="Lost in Space with a military satellite selected and its info card open" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="problem">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">The problem</h2>
+          <p class="project__text">Orbital data is hard to picture. Altitude, speed and the shape of an orbit only make sense when you can watch them move in three dimensions, so speeding up time and clicking a satellite turns raw numbers into something you can understand.</p>
+          <p class="project__text">I started with the idea of plotting satellites from height, speed, azimuth and elevation, then learned that azimuth and elevation only exist for one observer on the ground. That pushed me to show full orbits around the whole Earth instead.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/lost-in-space/lis-02-metop.jpg"><img src="../images/archive/lost-in-space/lis-02-metop.jpg" alt="The METOP-SGA1 weather satellite selected, its orbit highlighted in yellow" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="data">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">The data</h2>
+          <p class="project__text">I compared four space data sources: CelesTrak, N2YO, Space-Track and Niko Sat API. CelesTrak won because it is free, needs no key, covers more than 20,000 objects and answers browser requests directly, so the whole site could run on GitHub Pages without a server.</p>
+          <p class="project__text">The orbital elements are fetched once per category and cached for two hours, matching how often CelesTrak updates. satellite.js then runs the SGP4 model in the browser to turn those elements into positions and full orbit lines. Country and launch details come from a separate SATCAT lookup that only runs when someone clicks a satellite.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/lost-in-space/lis-15-info-card.jpg"><img src="../images/archive/lost-in-space/lis-15-info-card.jpg" alt="A satellite info card with country, category, speed, altitude and launch date" loading="lazy"></a></figure>
+      </div>
+      <div class="project__grid">
+        <figure class="project__tile project__tile--wide project__tile--fit" style="grid-column: 1 / -1;"><a href="../images/archive/lost-in-space/lis-05-use-case.png"><img src="../images/archive/lost-in-space/lis-05-use-case.png" alt="UML use case diagram: the visitor views the globe, moves the camera, filters categories and changes time speed; the system fetches, caches and calculates positions from CelesTrak" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="research">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">Design research</h2>
+          <p class="project__text">Stuff in Space, N2YO and Heavens-Above all colour satellites by category and use an information card, a time control and filter toggles. Those seemed essential for data this dense, so I kept them: click-for-details and a visible time control from Stuff in Space, one clear card per satellite from N2YO, and quick-to-scan label and value rows from Heavens-Above.</p>
+          <p class="project__text">Where those sites show a wall of dots, a flat map or rows of numbers, I set mine apart through look and usability. Showing only 25 satellites per category keeps the globe readable, and the goal was something fun to play with even if you don't care about satellites.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/lost-in-space/lis-06-stuff-in-space.jpg"><img src="../images/archive/lost-in-space/lis-06-stuff-in-space.jpg" alt="Stuff in Space: the whole satellite catalogue as dots around a 3D globe" loading="lazy"></a></figure>
+      </div>
+      <div class="project__grid project__grid--2">
+        <figure class="project__tile project__tile--wide"><a href="../images/archive/lost-in-space/lis-07-n2yo.jpg"><img src="../images/archive/lost-in-space/lis-07-n2yo.jpg" alt="N2YO: one satellite plotted on a flat map with data tables" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--wide"><a href="../images/archive/lost-in-space/lis-08-heavens-above.jpg"><img src="../images/archive/lost-in-space/lis-08-heavens-above.jpg" alt="Heavens-Above: pass predictions as rows of labels and values" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="design">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">Design philosophy</h2>
+          <p class="project__text">I was going for holographic, Matrix, Spy Kids and the original Xbox startup video. Most of my projects end up with that look, and here it was the best fit. CesiumJS can render realistic globes, but I built my own textures and environment to learn as much as I could about three.js, and because I prefer an imaginative approach over realism. The only thing that had to be accurate was the land, so you can tell when a satellite is flying over your country.</p>
+          <p class="project__text">The globe is always the main thing on screen. The category panel, the time slider and the card sit at the edges, and the card only appears when you choose a satellite, so the page stays calm until someone interacts. Colours and sizes live in a small set of variables, and the layout rearranges for phones.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/lost-in-space/lis-03-flying-laptop.jpg"><img src="../images/archive/lost-in-space/lis-03-flying-laptop.jpg" alt="Close-up of the Flying Laptop satellite card and orbit" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <!-- PROCESS. Edit the steps or swap images here -->
+    <section class="project__section" id="process">
+      <h2 class="project__label">Process</h2>
+      <ol class="k-steps">
+        <li><h3 class="k-h3">Prove it</h3><p class="project__text">I started in October with a plain blue globe and a handful of satellites. The only goal was to see one move around the Earth in the right place.</p></li>
+        <li><h3 class="k-h3">Build up</h3><p class="project__text">Category colours, labels, the pop-up card and the time slider went in one at a time. After each step I checked it in the browser and fixed what looked wrong before moving on.</p></li>
+        <li><h3 class="k-h3">Change direction</h3><p class="project__text">The blue version, then called Space Case, worked but felt generic, so I redesigned it as the green hologram. The darker background also made the labels and orbits easier to tell apart.</p></li>
+        <li><h3 class="k-h3">Finish</h3><p class="project__text">The last stage was caching, the mobile layout and cleaning up the code.</p></li>
+      </ol>
+      <div class="project__grid project__grid--2">
+        <figure class="project__tile project__tile--16x9"><a href="../images/archive/lost-in-space/lis-09-first-globe.jpg"><img src="../images/archive/lost-in-space/lis-09-first-globe.jpg" alt="The first plain blue globe next to the code in VS Code" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--16x9"><a href="../images/archive/lost-in-space/lis-10-first-satellites.jpg"><img src="../images/archive/lost-in-space/lis-10-first-satellites.jpg" alt="The first satellites plotted as yellow dots" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--16x9"><a href="../images/archive/lost-in-space/lis-11-orbit-lines.jpg"><img src="../images/archive/lost-in-space/lis-11-orbit-lines.jpg" alt="Orbit lines and category colours added" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--16x9"><a href="../images/archive/lost-in-space/lis-12-categories.jpg"><img src="../images/archive/lost-in-space/lis-12-categories.jpg" alt="All categories with labels on the blue globe" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--16x9"><a href="../images/archive/lost-in-space/lis-13-space-case.jpg"><img src="../images/archive/lost-in-space/lis-13-space-case.jpg" alt="The Space Case version with labels for every satellite" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--16x9"><a href="../images/archive/lost-in-space/lis-14-iss-card.jpg"><img src="../images/archive/lost-in-space/lis-14-iss-card.jpg" alt="The International Space Station selected in the Space Case version" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="problems">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">Problems solved</h2>
+          <p class="project__text"><strong>Staying inside the API's limits.</strong> While testing, CelesTrak started answering with 403 errors because I kept downloading data that had not changed, and after about fifty failed requests my network was blocked for a while. Caching each category for two hours fixed it: a fresh load needs about ten requests and later visits need none. Keeping only the 25 newest satellites per category and looking up country and launch date only on click keeps requests low.</p>
+          <p class="project__text"><strong>Making it readable.</strong> Labels for satellites flying close together, like Crew Dragon next to the ISS, were drawn on top of each other, so overlapping labels now nudge apart. A ray-and-sphere test hides any label whose satellite is on the far side of the Earth.</p>
+          <p class="project__text"><strong>First-run errors.</strong> A blank screen (the scene had no render loop), a module error (fixed with an import map) and the wrong satellite.js version each taught me how the browser loads and draws a 3D page.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/lost-in-space/lis-16-overlapping-labels.jpg"><img src="../images/archive/lost-in-space/lis-16-overlapping-labels.jpg" alt="Satellite labels overlapping where satellites fly close together" loading="lazy"></a></figure>
+      </div>
+      <div class="project__grid project__grid--2">
+        <figure class="project__tile project__tile--square"><a href="../images/archive/lost-in-space/lis-17-dense-labels.jpg"><img src="../images/archive/lost-in-space/lis-17-dense-labels.jpg" alt="Dense labels around the globe before the readability fixes" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--square"><a href="../images/archive/lost-in-space/lis-18-card-test.jpg"><img src="../images/archive/lost-in-space/lis-18-card-test.jpg" alt="An early info card for the HXMT satellite" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="reflection">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">Reflection</h2>
+          <p class="project__text">The project taught me how to read an API, plan around its limits and turn raw data into something visual. I am happiest with the pop-up card and the highlighted orbit, because they make a satellite feel like a real object you can inspect.</p>
+          <p class="project__text">I used Claude as a tutor and pair programmer, not a code generator: I set the direction and the look, and ran and tested every change myself. It sped up the boring parts and gave me the confidence to explore, and it taught me to test every suggestion instead of trusting it.</p>
+          <p class="project__text">Next I would add search and more categories, and bring back my original idea: a surveillance angle showing how much satellites let powerful people see. That message got lost because I was having too much fun coding in 3D for the first time.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/lost-in-space/lis-04-all-orbits.jpg"><img src="../images/archive/lost-in-space/lis-04-all-orbits.jpg" alt="Every category switched on, with all orbit lines around the globe" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section k-sources" id="sources">
+      <h3 class="k-h3">Sources</h3>
+      <ul class="k-sources__list">
+        <li>CelesTrak. GP Data Formats and SATCAT documentation.</li>
+        <li>Space-Track.org. Space-Track API documentation.</li>
+        <li>N2YO.com. N2YO REST API v1 documentation.</li>
+        <li>Niko Sat API. Open-source satellite API repository.</li>
+        <li>satellite.js 7.1.0. SGP4 and orbit propagation library.</li>
+        <li>three.js 0.160.0. JavaScript 3D library.</li>
+        <li>Stuff in Space. 3D map of objects in orbit.</li>
+        <li>Heavens-Above. Satellite pass predictions.</li>
+        <li>Anthropic. Claude, used as a tutor and pair programmer.</li>
+      </ul>
+    </section>
+
+    <!-- Next project button: loops through the archive projects in the same order as the list on the home page -->
+    <div class="next-project-wrap">
+      <a class="button--inline next-project" href="event-marketing.html">Next project <span aria-hidden="true">→</span></a>
+    </div>
+  </main>
+
+  <footer class="footer" id="contact" data-shell-bend>
+    <div class="container">
+      <div class="footer__content-wrapper">
+        <h2 class="footer__title">Get in Touch</h2>
+        <div class="footer__links">
+          <a href="mailto:justin95luke@gmail.com" class="button--inline">Email Me</a>
+          <a href="../index.html#work" class="button--inline">View My Work</a>
+        </div>
+        <nav class="socials-footer" aria-label="Social links">
+          <a href="https://x.com/justinnnluke" target="_blank" rel="noopener" class="socials-footer__link">
+            <svg aria-label="X" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+          </a>
+          <a href="https://instagram.com/justinnn.luke" target="_blank" rel="noopener" class="socials-footer__link">
+            <svg class="icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/justinlukedesign/" alt="LinkedIn" target="_blank" rel="noopener" class="socials-footer__link"
+            aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853
+                 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 
+                 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 
+                 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 
+                 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 
+                 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 
+                 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774
+                  23.2 0 22.222 0h.003z" />
+            </svg>
+          </a>
+        </nav>
+        <p2 class="footer__copyright">© Justin Luke · 2026</p2>
+      </div>
+    </div>
+  </footer>
+
+
+<script>
+  const nav = document.querySelector('.nav');
+  const SCROLL_THRESHOLD = 10;   // px scrolled before the menu goes solid
+  function updateNav() {
+    nav.classList.toggle('is-scrolled', window.scrollY > SCROLL_THRESHOLD);
+  }
+  window.addEventListener('scroll', updateNav, { passive: true });
+  updateNav();
+</script>
+
+</body>
+</html>

@@ -19,6 +19,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">   <!-- IBM Plex Mono (site font) -->
+  <!-- space background (same as the home hero, without the 3D model): space-bg.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="../space-bg.js"></script>
 </head>
 <body class="project-page">
 
@@ -33,7 +43,7 @@
   <main class="project" data-shell-bend>
 
     <div class="project__hero">
-      <img src="../images/archive/event-marketing/event-marketing-cover.jpg" alt="Event Marketing">
+      <img src="../images/archive/event-marketing/StillPoster.png" alt="Event Marketing">
     </div>
 
     <section class="project__intro" id="overview" data-shell-flat>   <!-- title, about text + info card stay flat (shell.js) -->
@@ -62,11 +72,17 @@
       </dl>
     </section>
 
-    <!-- Animated flyers: Vimeo videos that loop silently. Grid size: --archive-video-min in style.css -->
+    <!-- Animated flyers: two-column masonry like the playground. Vimeo embeds loop silently; the local files (.archive-video--file) play when on screen and open big on click. Columns: --archive-video-cols in style.css -->
     <section class="project__section" id="gallery">
       <h2 class="project__label">Animated flyers</h2>
       <p class="project__text">A selection of audio-reactive posters for club nights, line-ups and releases.</p>
       <div class="archive-videos">
+      <figure class="archive-video archive-video--file"><video src="../images/archive/event-marketing/GoToHell2026-Full_1.mp4" muted loop playsinline preload="metadata" aria-label="Go To Hell 2026 flyer"></video></figure>
+      <figure class="archive-video archive-video--file"><video src="../images/archive/event-marketing/AdiTapestry-NoAudio.mp4" muted loop playsinline preload="metadata" aria-label="Adi tapestry visual"></video></figure>
+      <figure class="archive-video archive-video--file"><video src="../images/archive/event-marketing/Bimbo-PunkRock-CorrectedFinal.mp4" muted loop playsinline preload="metadata" aria-label="Bimbo punk rock flyer"></video></figure>
+      <figure class="archive-video archive-video--file"><video src="../images/archive/event-marketing/Pangaea-Poster-1200x1600.mp4" muted loop playsinline preload="metadata" aria-label="Pangaea poster"></video></figure>
+      <figure class="archive-video archive-video--file"><video src="../images/archive/event-marketing/Long%28Reel%29.mp4" muted loop playsinline preload="metadata" aria-label="Long reel"></video></figure>
+      <figure class="archive-video archive-video--file"><video src="../images/archive/event-marketing/ReComboBreakerClub-Confusion.mp4" muted loop playsinline preload="metadata" aria-label="Reconstructed Club x Combo Breaker flyer"></video></figure>
       <figure class="archive-video" style="--ratio: 3 / 4;"><iframe src="https://player.vimeo.com/video/985329316?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture" title="BREAKA flyer" loading="lazy"></iframe></figure>
       <figure class="archive-video" style="--ratio: 4 / 5;"><iframe src="https://player.vimeo.com/video/985324698?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture" title="Sucio full line-up flyer" loading="lazy"></iframe></figure>
       <figure class="archive-video" style="--ratio: 9 / 16;"><iframe src="https://player.vimeo.com/video/985327602?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture" title="TSVI flyer" loading="lazy"></iframe></figure>
@@ -75,12 +91,14 @@
       <figure class="archive-video" style="--ratio: 240 / 298;"><iframe src="https://player.vimeo.com/video/1055219653?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture" title="LCY flyer" loading="lazy"></iframe></figure>
       <figure class="archive-video" style="--ratio: 240 / 298;"><iframe src="https://player.vimeo.com/video/1055224733?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture" title="Reconstructed Club x Veneno flyer" loading="lazy"></iframe></figure>
       <figure class="archive-video" style="--ratio: 240 / 298;"><iframe src="https://player.vimeo.com/video/1062609966?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;playsinline=1" allow="autoplay; fullscreen; picture-in-picture" title="Go To Hell 2022 flyer" loading="lazy"></iframe></figure>
+      <!-- still poster -->
+      <figure class="archive-video archive-video--file"><img src="../images/archive/event-marketing/WorldClub-Story.jpg" alt="World Club story flyer" width="1080" height="1920" loading="lazy" decoding="async"></figure>
       </div>
     </section>
 
     <!-- Next project button: loops through the archive projects in the same order as the list on the home page -->
     <div class="next-project-wrap">
-      <a class="button--inline next-project" href="iso-bday.html">Next project <span aria-hidden="true">→</span></a>
+      <a class="button--inline next-project" href="reconstructed-club.html">Next project <span aria-hidden="true">→</span></a>
     </div>
   </main>
 
@@ -120,6 +138,13 @@
   </footer>
 
 
+<script>
+  // local flyer videos only play while they're on screen
+  const flyerIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause();
+  }), { rootMargin: '100px' });
+  document.querySelectorAll('.archive-video video').forEach((v) => flyerIO.observe(v));
+</script>
 <script>
   const nav = document.querySelector('.nav');
   const SCROLL_THRESHOLD = 10;   // px scrolled before the menu goes solid

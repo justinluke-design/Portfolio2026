@@ -19,6 +19,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">   <!-- IBM Plex Mono (site font) -->
+  <!-- space background (same as the home hero, without the 3D model): space-bg.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="../space-bg.js"></script>
 </head>
 <body class="project-page">
 
@@ -80,7 +90,7 @@
 
     <!-- Next project button: loops through the archive projects in the same order as the list on the home page -->
     <div class="next-project-wrap">
-      <a class="button--inline next-project" href="reconstructed-club.html">Next project <span aria-hidden="true">→</span></a>
+      <a class="button--inline next-project" href="iso-bday.html">Next project <span aria-hidden="true">→</span></a>
     </div>
   </main>
 

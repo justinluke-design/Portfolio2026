@@ -85,8 +85,8 @@
   /* SHELL WARP on the home + project pages (shell.js reads these; refresh after changing).
      playground.html has its own copy of these settings at the bottom of that page. */
   --shell-base: 0.02;             /* resting bend: how far the corners push out, as a share of screen width (0 = flat) */
-  --shell-scroll: 0.06;           /* extra bend at full scroll speed */
-  --shell-curve: 2.7;             /* how close to the top/bottom edges the bend starts (higher = only right at the edges) */
+  --shell-scroll: 0.1;           /* extra bend at full scroll speed */
+  --shell-curve: 5.7;             /* how close to the top/bottom edges the bend starts (higher = only right at the edges) */
   --shell-full-speed: 2200;       /* scroll speed (px per second) that counts as full strength */
   --shell-ease: 5;                /* how fast the extra bend reacts and settles */
   --shell-mobile: 0.35;           /* strength on phones (0.5 = half) */
@@ -258,6 +258,12 @@
   --pg-gap: 16px;                   /* space between tiles */
   --pg-radius: 2px;                 /* tile corners */
   --pg-fade: clamp(80px, 20vh, 220px);   /* how tall the fade is at the top and bottom of the screen */
+  --space-bg-parallax: 0.35;        /* space background on the other pages (space-bg.js): how far it drifts with the mouse (0 = still).
+                                       Particles, glow and edge blur share the home page's --star-..., --camera-... and --focus-... values */
+  --pg-title-opacity: 0.7;          /* big PLAYGROUND title at the top of the page */
+  --pg-title-opacity-scrolled: 0.2; /* ...and once you've scrolled */
+  --pg-title-fade-screens: 0.5;     /* how far you scroll for that change, in screen heights */
+  --pg-peek: clamp(160px, 30vh, 340px);  /* how much of the images shows at the bottom on load (keep it bigger than --pg-fade) */
   /* Fade at the top and bottom of the screen, home + project pages (everything that scrolls; the nav and HUD stay) */
   --shell-fade-top: 14vh;          /* how tall the fade is at the top of the screen (0 = no fade) */
   --shell-fade-bottom: 14vh;       /* ...and at the bottom */
@@ -318,7 +324,7 @@
 
   /* Archive project pages */
   --archive-title-size: min(9em, 8vw);               /* page title size (long names like RECONSTRUCTED still fit) */
-  --archive-video-min: 220px;      /* smallest width of each animated flyer in the Event Marketing grid */
+  --archive-video-cols: 2;          /* columns in the Event Marketing flyer grid (1 on phones) */
 }
 
 .hud {
@@ -1245,6 +1251,21 @@ hr {
 }
 .project__grid--2 { grid-template-columns: repeat(2, 1fr); }
 
+/* text + image side by side (Lost in Space): the text block on the left, one image on the right.
+   Stacks on phones. Space between the two: --split-gap */
+.project__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--split-gap, clamp(1.5rem, 4vw, 4rem));
+  align-items: start;
+}
+.project__split + .project__grid { margin-top: var(--tile-gap); }
+.project__split-text .project__text { max-width: 52ch; margin: 0 0 24px; }
+.project .project__split .project__split-media img { aspect-ratio: auto; }   /* the side image keeps its own shape */
+@media (max-width: 700px) {
+  .project__split { grid-template-columns: 1fr; }
+}
+
 .project__tile { margin: 0; overflow: hidden; border-radius: var(--project-radius); }
 
 .project .project__tile img {          /* ".project" in front beats the older ".project figure img" rule */
@@ -1919,8 +1940,7 @@ main, footer {
 /* ---------- project pages ---------- */
 .project {
   padding: 84px var(--project-inset-x) var(--section-space);   /* top padding clears the 60px fixed nav */
-  background-image:
-    linear-gradient(180deg, #000 10%, #707070 90%);
+  /* the old black-to-grey gradient is replaced by the space background (space-bg.js) */
   --tile-gap: 12px;
   position: relative;
   isolation: isolate;
@@ -2408,12 +2428,33 @@ html.light :is(main, footer) :is(p, li, dd, dt) { --text-opacity: 1; }
    ========================================================== */
 
 .pg {
-  padding: calc(70px + clamp(40px, 8vw, 120px)) var(--gutter, 1.25rem) clamp(80px, 12vw, 180px);
+  padding: 0 var(--gutter, 1.25rem) clamp(80px, 12vw, 180px);   /* no top padding: the first screen is .pg__intro-space */
 }
 .pg__intro {
-  width: var(--pg-width);
-  margin: 0 auto clamp(40px, 6vw, 96px);
+  width: 100%;
+  margin: 0;
 }
+/* the intro sits in its own layer behind the images, centred on the screen,
+   full width inside the same side margins as the project pages (clear of the ruler and scroller dots) */
+.pg-stage--intro {
+  display: flex;
+  align-items: center;
+  padding-inline: max(var(--gutter), calc(var(--hud-ruler-inset-x) + var(--ruler-width) + clamp(1rem, 3vw, 2.5rem)));
+  pointer-events: none;
+}
+.pg__intro-space { height: calc(100svh - var(--pg-peek)); }
+.pg-stage--intro::before {           /* the same noise as the project pages, on the back layer (behind the title and images) */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--noise);
+  background-size: var(--noise-size);
+  opacity: var(--noise-opacity-bg);
+  mix-blend-mode: var(--noise-blend-bg);
+}
+.pg-stage--intro { isolation: isolate; }
 .pg__label {
   margin: 0 0 1rem;
   font-family: var(--font-ibm);
@@ -2425,7 +2466,9 @@ html.light :is(main, footer) :is(p, li, dd, dt) { --text-opacity: 1; }
 .pg__title {
   margin: 0;
   font-family: var(--hero-font);
-  font-size: clamp(2.6rem, 8vw, 8rem);
+  font-size: 13vw;                   /* playground.html sets the exact size so the word fills the block's width */
+  white-space: nowrap;
+  opacity: calc(var(--pg-title-opacity) + (var(--pg-title-opacity-scrolled) - var(--pg-title-opacity)) * var(--pg-title-p, 0));
   font-weight: 700;
   line-height: 0.9;
   text-transform: uppercase;
@@ -2453,6 +2496,13 @@ html.light :is(main, footer) :is(p, li, dd, dt) { --text-opacity: 1; }
   will-change: transform;
   column-gap: var(--pg-gap);
 }
+.pg__grid.is-masonry {              /* set by playground.html: columns filled in reading order */
+  columns: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pg-gap);
+}
+.pg__col { flex: 1; min-width: 0; }
 .pg__tile {
   margin: 0 0 var(--pg-gap);
   break-inside: avoid;
@@ -2480,6 +2530,11 @@ html.light :is(main, footer) :is(p, li, dd, dt) { --text-opacity: 1; }
           mask-image: linear-gradient(to bottom, transparent, #000 var(--pg-fade), #000 calc(100% - var(--pg-fade)), transparent);
 }
 .pg-scroll { position: relative; will-change: transform; }
+/* clicks pass through the flat text layer to the tiles underneath (they open in the lightbox) */
+.pg-stage--text { pointer-events: none; }
+.pg-stage--text .pg__intro,
+.pg-stage--text .footer { pointer-events: auto; }
+.pg__tile { pointer-events: auto; cursor: zoom-in; }
 .pg-svg { position: absolute; width: 0; height: 0; }
 
 
@@ -3046,18 +3101,35 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
 .project .project__title--archive { font-size: var(--archive-title-size); }
 .project__meta dd a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .archive-credits { max-width: 40rem; }
-.archive-videos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--archive-video-min), 1fr));
-  gap: var(--grid-gap);
-  align-items: start;
+.archive-videos {                   /* masonry, like the playground: each flyer keeps its own shape */
+  columns: var(--archive-video-cols);
+  column-gap: var(--grid-gap);
   margin-top: 2rem;
 }
 .archive-video {
-  margin: 0;
+  margin: 0 0 var(--grid-gap);
+  break-inside: avoid;
   aspect-ratio: var(--ratio, 9 / 16);
   overflow: hidden;
   border-radius: var(--project-radius, 4px);
   background: #000;
 }
 .archive-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.archive-video--file { aspect-ratio: auto; cursor: zoom-in; }   /* local files: shape comes from the file; click opens it big */
+.archive-video--file img,
+.archive-video--file video { display: block; width: 100%; height: auto; }
+@media (max-width: 520px) { .archive-videos { columns: 1; } }
+
+
+/* ==========================================================
+   SPACE BACKGROUND (space-bg.js, every page except home)
+   ========================================================== */
+.space-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: -1;               /* behind everything on the page */
+  pointer-events: none;
+}
