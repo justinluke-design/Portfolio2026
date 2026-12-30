@@ -17,7 +17,7 @@
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // those visitors get no warp
 
   // ===== EDIT THIS LIST: what gets warped =====
-  const MEDIA = 'img, video, iframe, .card__media';        // these also get the 3D tilt
+  const MEDIA = 'img, video, .card__media';                // these also get the 3D tilt (embedded videos / iframes are never warped)
   const TARGETS = [
     'h1', 'h2', 'h3', 'p', 'li', 'dl', 'hr',                // all text blocks
     MEDIA,                                                  // all images, video, embeds, cards
@@ -66,7 +66,7 @@
   // collect targets; skip the HUD/nav/viewer, and skip anything inside another target so nothing warps twice
   const found = new Set();
   document.querySelectorAll(TARGETS.join(',')).forEach((el) => {
-    if (!el.closest('.hud, .nav, .lightbox')) found.add(el);
+    if (!el.closest('.hud, .nav, .lightbox') && !el.querySelector('iframe')) found.add(el);   // nothing that holds an embed
   });
   const els = [...found].filter((el) => {
     for (let p = el.parentElement; p; p = p.parentElement) if (found.has(p)) return false;

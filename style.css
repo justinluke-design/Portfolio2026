@@ -305,6 +305,20 @@
   --proj-title-size: clamp(1.6rem, 4.4cqw, 4.6rem);   /* title size (titles too long for the panel shrink on their own) */
   --proj-title-min: 0.9rem;        /* smallest a long title can shrink to */
   --proj-title-leading: 0.85;      /* title line height */
+
+  /* Archive list on the home page (older projects) */
+  --arch-title-size: clamp(1.1rem, 2.2vw, 2.4rem);   /* project name size */
+  --arch-meta-size: 0.72rem;       /* client / type / year size */
+  --arch-row-pad: 1.1rem;          /* space above and below each row */
+  --arch-line: rgba(224, 255, 240, 0.16);            /* line between rows */
+  --arch-hover-bg: rgba(224, 255, 240, 0.05);        /* row background on hover (rgba(0,0,0,0) = none) */
+  --arch-preview-width: 22vw;      /* hover image width */
+  --arch-preview-radius: 4px;      /* hover image corners */
+  --arch-preview-offset: 24px;     /* distance from the cursor */
+
+  /* Archive project pages */
+  --archive-title-size: min(9em, 8vw);               /* page title size (long names like RECONSTRUCTED still fit) */
+  --archive-video-min: 220px;      /* smallest width of each animated flyer in the Event Marketing grid */
 }
 
 .hud {
@@ -2310,7 +2324,8 @@ body:has(.card:hover)::after { opacity: 1; }
 
   .about > .container,
   .disciplines > .container,
-  .work > .container {
+  .work > .container,
+  .archive > .container {
     padding-left: var(--home-inset-x);
     padding-right: var(--home-inset-x);
   }
@@ -2967,3 +2982,82 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
 
 /* glass panels inside the shell warp: shell.js blurs the hero behind them instead (see data-shell-glass in shell.js) */
 .shell-on [data-shell-glass] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+
+/* ==========================================================
+   ARCHIVE: text list on the home page + archive project pages
+   ========================================================== */
+.archive { margin: var(--section-space, 120px) 0; position: relative; }
+.arch-list { border-top: 1px solid var(--arch-line); }
+.arch {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 0.8fr) auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding: var(--arch-row-pad) 0.75rem;
+  border-bottom: 1px solid var(--arch-line);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+}
+.arch:hover,
+.arch:focus-visible { background: var(--arch-hover-bg); }
+.arch__num,
+.arch__client,
+.arch__type,
+.arch__year,
+.arch__link {
+  font-family: var(--font-ibm);
+  font-size: var(--arch-meta-size);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.arch__title {
+  font-family: var(--hero-font);
+  font-size: var(--arch-title-size);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-subtitle);
+}
+.arch__link { color: var(--text-subtitle); padding-bottom: 2px; border-bottom: 1px solid transparent; transition: color 0.3s ease, border-color 0.3s ease; }
+.arch:hover .arch__link { color: var(--accent); border-bottom-color: currentColor; }
+.arch-preview {                       /* follows the cursor (main.js) */
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: var(--arch-preview-width);
+  height: auto;
+  border-radius: var(--arch-preview-radius);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.arch-preview.is-on { opacity: 1; }
+@media (max-width: 700px) {
+  .arch { grid-template-columns: 2rem 1fr; row-gap: 0.35rem; }
+  .arch__client, .arch__type, .arch__year { grid-column: 2; }
+  .arch__link { grid-column: 2; justify-self: start; }
+}
+@media (hover: none) { .arch-preview { display: none; } }
+
+.project .project__title--archive { font-size: var(--archive-title-size); }
+.project__meta dd a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.archive-credits { max-width: 40rem; }
+.archive-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--archive-video-min), 1fr));
+  gap: var(--grid-gap);
+  align-items: start;
+  margin-top: 2rem;
+}
+.archive-video {
+  margin: 0;
+  aspect-ratio: var(--ratio, 9 / 16);
+  overflow: hidden;
+  border-radius: var(--project-radius, 4px);
+  background: #000;
+}
+.archive-video iframe { display: block; width: 100%; height: 100%; border: 0; }

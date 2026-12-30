@@ -7,6 +7,7 @@
    - What stays flat (add the attribute to any element inside a bending block):
        data-shell-flat         lifted into a flat layer on top, in exactly the same spot (the project intros)
        data-shell-flat="hole"  stays where it is; the bend is switched off around it (the home tagline)
+   - Embedded media (any <iframe>: YouTube, Vimeo, Instagram) is always lifted onto the flat layer, so it never bends.
    - data-shell-sticky: an element that was position: sticky (the home hero) keeps sticking.
    - data-shell-cover: a block that slides over the blocks before it and blurs them (the home cover).
      It gets its own bending layer, and the blur uses --cover-blur / --cover-fade from style.css.
@@ -73,11 +74,18 @@
   // ---------- 2. flat elements ----------
   // lifted: the real element moves to the flat layer; an invisible copy keeps its space in the page
   const lifted = [];
+  // embedded media never bends: lift each iframe (with its video wrapper, so the sound switch comes along)
+  layers.forEach((L) => L.scroller.querySelectorAll('iframe').forEach((f) => {
+    if (f.closest('[data-shell-flat]')) return;
+    (f.closest('.k-video__wrap, .archive-video') || f).setAttribute('data-shell-flat', 'media');
+  }));
   layers.forEach((L) => L.scroller.querySelectorAll('[data-shell-flat]:not([data-shell-flat="hole"])').forEach((orig) => {
     const ph = orig.cloneNode(true);
     ph.removeAttribute('data-shell-flat');
     [ph, ...ph.querySelectorAll('[id]')].forEach((n) => n.removeAttribute('id'));
     ph.classList.add('shell-placeholder');
+    ph.querySelectorAll('iframe').forEach((f) => { f.removeAttribute('src'); f.removeAttribute('srcdoc'); });   // the copy must not load the video too
+    if (ph.tagName === 'IFRAME') { ph.removeAttribute('src'); ph.removeAttribute('srcdoc'); }
     ph.setAttribute('aria-hidden', 'true');
     ph.inert = true;
     orig.before(ph);
@@ -85,10 +93,10 @@
     let ctx = flatScroll;
     const chain = [];
     for (let p = ph.parentElement; p && p !== L.scroller; p = p.parentElement) chain.unshift(p);
-    chain.forEach((p) => { const w = el('div', 'shell-ctx ' + p.className); ctx.appendChild(w); ctx = w; });
+    chain.forEach((p) => { const w = el('div', 'shell-ctx ' + p.className); if (p.getAttribute('style')) w.setAttribute('style', p.getAttribute('style')); ctx.appendChild(w); ctx = w; });   // same classes + inline settings, no boxes
     ctx.appendChild(orig);
     orig.classList.add('shell-lifted');
-    lifted.push({ orig, ph, scroller: L.scroller });
+    lifted.push({ orig, ph, scroller: L.scroller, media: orig.dataset.shellFlat === 'media' });
   }));
   // holes: the bend is switched off around these, in place
   layers.forEach((L) => { L.holes = [...L.scroller.querySelectorAll('[data-shell-flat="hole"]')]; });
@@ -211,11 +219,12 @@
         L.glassBlur.setAttribute('stdDeviation', m ? parseFloat(m[1]) : 0);
       }
     });
-    for (const { orig, ph, scroller } of lifted) {
+    for (const { orig, ph, scroller, media } of lifted) {
       const r = ph.getBoundingClientRect(), base = scroller.getBoundingClientRect();
       orig.style.left = (r.left - base.left) + 'px';
       orig.style.top = (r.top - base.top) + 'px';
       orig.style.width = ph.offsetWidth + 'px';
+      if (media) orig.style.height = ph.offsetHeight + 'px';   // embeds size from their box, so give them its height too
     }
     spacer.style.height = Math.max(...scrollers.map((s) => s.offsetHeight)) + 'px';
   }

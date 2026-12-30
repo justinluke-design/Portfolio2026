@@ -1018,6 +1018,26 @@ fitProjectTitles();
 window.addEventListener('resize', fitProjectTitles);
 if (document.fonts) document.fonts.ready.then(fitProjectTitles);
 
+// Archive list: hovering a row shows its image next to the cursor (look: --arch-preview-... in style.css)
+(() => {
+  const preview = document.querySelector('.arch-preview');
+  if (!preview || matchMedia('(hover: none)').matches) return;
+  document.body.appendChild(preview);   // outside the scrolling layers, so it sits exactly at the cursor
+  const off = cssNum('--arch-preview-offset', 24);
+  let x = 0, y = 0, shown = false;
+  const place = () => {
+    const w = preview.offsetWidth, h = preview.offsetHeight;
+    const px = Math.min(x + off, innerWidth - w - 8), py = Math.min(Math.max(8, y - h / 2), innerHeight - h - 8);
+    preview.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+  };
+  document.querySelectorAll('.arch').forEach((row) => {
+    row.addEventListener('pointerenter', () => { preview.src = row.dataset.preview; preview.classList.add('is-on'); shown = true; });
+    row.addEventListener('pointerleave', () => { preview.classList.remove('is-on'); shown = false; });
+  });
+  addEventListener('pointermove', (ev) => { x = ev.clientX; y = ev.clientY; if (shown) place(); }, { passive: true });
+  preview.addEventListener('load', place);
+})();
+
 // ---------- 11. HUD ----------
 // The HUD (clock, socials, scroller, corner marks) now lives in hud.js so it can
 // appear on every page. Edit the clock settings and scroller dots there.
