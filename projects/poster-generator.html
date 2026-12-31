@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="../reveal.js"></script>
+    <script src="../warp.js" defer></script>   <!-- scroll warp -->
+    <script src="../shell.js" defer></script>   <!-- shell warp: the page bends at the top and bottom of the screen -->
+    <script src="../hud.js" defer></script>
+    <script src="../cursor.js" defer></script>
+  <script src="../menu.js" defer></script>   <!-- mobile burger menu -->   <!-- custom cursor -->    <!-- HUD -->
+    <script src="../lightbox.js" defer></script>   <!-- click an image to view it bigger -->
+  <title>Poster Generator — Justin Luke</title>
+  <link rel="stylesheet" href="../style.css">
+ <link rel="stylesheet" href="https://use.typekit.net/ffi3mwb.css">
+    <link rel="stylesheet" href="https://use.typekit.net/lpo3bxz.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">   <!-- IBM Plex Mono (site font) -->
+  <!-- space background (same as the home hero, without the 3D model): space-bg.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="../space-bg.js"></script>
+</head>
+<body class="project-page">
+
+  <nav class="nav">
+    <a class="nav__brand" href="../index.html#home" aria-label="Justin Luke, home"><span>Justin</span> <span>Luke</span></a>
+    <a class="nav__link" href="../index.html#work">Work</a>
+    <a class="nav__link" href="../index.html#about">About</a>
+    <a class="nav__link" href="../playground.html">Playground</a>
+    <a class="nav__link" href="../index.html#contact">Contact</a>
+  </nav>
+
+  <main class="project" data-shell-bend>
+
+    <div class="project__hero" style="aspect-ratio: 1682 / 1290; width: calc(var(--project-hero-width) * 1682 / 1290 / (var(--project-hero-ratio)));">   <!-- Poster Generator only: the box takes the image's shape at the same height, so the whole frame shows -->
+      <img src="../images/archive/poster-generator/pg-editor-venue.jpg" alt="Poster Generator: the editor with the venue map beside a 3D poster preview">
+    </div>
+
+    <section class="project__intro" id="overview" data-shell-flat>   <!-- title, about text + info card stay flat (shell.js) -->
+      <h1 class="project__title project__title--archive">Poster Generator</h1>
+
+      <p class="project__tag">[About the project]</p>
+
+      <div class="project__story">
+        <p class="project__lead">
+        An ongoing product for event marketing: designed 3D posters for music events, made in minutes and for next to nothing.
+      </p>
+        <p class="project__text">
+        I have made flyers and posters for raves and events for years. The people who run them throw events often, need a new poster every time, and rarely have the budget for a designer. Poster Generator turns that work into a repeatable system: type the title, date, time, cost and details, search for the venue, pick a colour and export a poster sized for Stories and Reels.
+      </p>
+        <p class="project__text">
+        It started as two System Design projects at Sheridan, and I am continuing to develop it as a product for music events and anything else that runs often and needs posters quickly and cheaply.
+      </p>
+      </div>
+
+      <dl class="project__meta">
+        <div><dt>Categories</dt><dd>Product, Web App, Generative 3D</dd></div>
+        <div><dt>Role</dt><dd>Designer and developer</dd></div>
+        <div><dt>Tools</dt><dd>three.js, Node, Express, MongoDB Atlas, Photon, Leaflet, Vercel</dd></div>
+        <div><dt>Status</dt><dd>Ongoing (began in System Design, Sheridan College)</dd></div>
+        <div><dt>Year</dt><dd>2026 to present</dd></div>
+        <div><dt>Links</dt><dd><a href="https://poster-generator-remix.vercel.app" target="_blank" rel="noopener">Live site</a>, <a href="https://github.com/justinluke-design/PosterGeneratorRemix" target="_blank" rel="noopener">Source code</a></dd></div>
+      </dl>
+    </section>
+
+    <section class="project__section" id="problem">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">The problem</h2>
+          <p class="project__text">Event organizers and party hosts run events often and need a plug and play poster every time. A designer’s time is expensive for a small event, and even tools aimed at beginners, like Canva and Adobe Express, ask for too many decisions when you only need one poster, fast.</p>
+          <p class="project__text">Posters also come back. Most nights repeat with a new date, so a saved poster keeps its text, colour, layout and venue, and last month’s can be reopened and re-dated in seconds.</p>
+        </div>
+        <figure class="project__tile project__split-media project__split-media--portrait"><a href="../images/archive/poster-generator/pg-poster-midnight-garden.jpg"><img src="../images/archive/poster-generator/pg-poster-midnight-garden.jpg" alt="A finished 1080 by 1920 poster, Midnight Garden, over a green 3D scene" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="product">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">How it works</h2>
+          <p class="project__text">A form sits beside a 9:16 poster. The title, date, time, cost, venue and details appear over a premade 3D scene as you type. A colour picker tints the shapes and Shuffle rearranges them from a new random seed, so every party gets its own poster.</p>
+          <p class="project__text">Save keeps the whole poster in the database, and a gallery shows every poster saved from that browser, ready to reopen, edit, delete or export as a 1080 by 1920 PNG. There are no accounts yet: each browser gets an anonymous ID.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/poster-generator/pg-editor.jpg"><img src="../images/archive/poster-generator/pg-editor.jpg" alt="The editor: the form, the 3D poster preview and saved posters" loading="lazy"></a></figure>
+      </div>
+      <div class="project__grid project__grid--4">
+        <figure class="project__tile project__tile--portrait"><a href="../images/archive/poster-generator/pg-poster-club-night.jpg"><img src="../images/archive/poster-generator/pg-poster-club-night.jpg" alt="Club Night poster in red" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--portrait"><a href="../images/archive/poster-generator/pg-poster-party.jpg"><img src="../images/archive/poster-generator/pg-poster-party.jpg" alt="Party poster in purple" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--portrait"><a href="../images/archive/poster-generator/pg-poster-midnight-garden.jpg"><img src="../images/archive/poster-generator/pg-poster-midnight-garden.jpg" alt="Midnight Garden poster in green" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--portrait"><a href="../images/archive/poster-generator/pg-poster-blank.jpg"><img src="../images/archive/poster-generator/pg-poster-blank.jpg" alt="The 3D scene on its own, before any text" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="venue">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">Venue search</h2>
+          <p class="project__text">Typing a full address by hand is slow and easy to get wrong. Type three letters of the venue and suggestions appear; picking one fills the box, drops a pin on a small dark map and saves the address and coordinates with the poster. A venue can still be typed by hand, so a poster never depends on the search.</p>
+          <p class="project__text">The browser never calls the map service itself. It asks my own server, which asks Photon, a free OpenStreetMap search built for search as you type, caches repeat searches and fails politely. Typing waits for a short pause and ignores out-of-date answers, so the list never jumps back to old results.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/poster-generator/pg-venue-search.jpg"><img src="../images/archive/poster-generator/pg-venue-search.jpg" alt="Venue suggestions appearing under the Venue field as you type" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="research">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">Design research</h2>
+          <p class="project__text">Canva keeps your past work as a grid of thumbnails you can reopen, and Adobe Express starts from a template where you change the words and colours. I borrowed the visual gallery and the template idea.</p>
+          <p class="project__text">Both are made for non-designers, yet both still ask for many decisions. My gap is speed and simplicity: for people who run events often, one premade 3D look with one-click export is faster and cheaper than learning a design app.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/poster-generator/pg-adobe-express.jpg"><img src="../images/archive/poster-generator/pg-adobe-express.jpg" alt="Adobe Express: a template with many text effect options" loading="lazy"></a></figure>
+      </div>
+      <div class="project__grid project__grid--2">
+        <figure class="project__tile project__tile--wide"><a href="../images/archive/poster-generator/pg-canva.jpg"><img src="../images/archive/poster-generator/pg-canva.jpg" alt="Canva: an editor full of menus and options" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--wide"><a href="../images/archive/poster-generator/pg-saved.jpg"><img src="../images/archive/poster-generator/pg-saved.jpg" alt="My saved posters gallery, borrowed from Canva’s grid of past work" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="design">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">Design philosophy</h2>
+          <p class="project__text">The look started as a mockup I drew before any code: big, bold type over a soft 3D scene. The scene is premade on purpose, a rounded box, a torus and a capsule floating above a floor, so the user only chooses words and a colour.</p>
+          <p class="project__text">A poster maker should feel like a designed object, not a form. I limited the choices so every result looks good, instead of offering every option and risking an ugly one. The poster is always the largest thing on screen, and since 1080 by 1920 is too tall for most screens, the page shows a smaller preview while export draws the full size on a separate hidden renderer.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/poster-generator/pg-gallery.jpg"><img src="../images/archive/poster-generator/pg-gallery.jpg" alt="The editor with a finished poster and the gallery of saved posters" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="system">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">System design</h2>
+          <p class="project__text">Browser, server and database each have one job. The page holds the form, the map and the 3D scene; an Express server serves the page and a REST API; MongoDB Atlas stores one small document per poster.</p>
+          <p class="project__text">A poster is never stored as a 3D file. Only its text, venue, colour and the seed and pose of the shapes are saved, which is enough to rebuild the exact layout, so each document stays small. Mongoose checks every field before anything reaches the database.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/poster-generator/pg-use-case.jpg"><img src="../images/archive/poster-generator/pg-use-case.jpg" alt="UML use case diagram: what a party host can do and what the system does behind it" loading="lazy"></a></figure>
+      </div>
+      <div class="project__grid project__grid--2">
+        <figure class="project__tile project__tile--square project__tile--fit"><a href="../images/archive/poster-generator/pg-system-map.jpg"><img src="../images/archive/poster-generator/pg-system-map.jpg" alt="System map: browser, Express server and MongoDB Atlas, with Photon for place search" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--square project__tile--fit"><a href="../images/archive/poster-generator/pg-schema.jpg"><img src="../images/archive/poster-generator/pg-schema.jpg" alt="The poster schema: each field, what it holds and its rule" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="build">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">Build process</h2>
+          <p class="project__text">I build it in layers and test each one in the browser before moving on. Claude is my coding partner: I decide what to build, how it looks and what to leave out, like weather and Spotify integrations, and it explains options, writes code and helps debug, which I then run and check myself.</p>
+          <ol class="k-steps">
+            <li><h3 class="k-h3">Front end</h3><p class="project__text">A mockup, then the three.js scene, then the text overlay. Nothing was saved yet.</p></li>
+            <li><h3 class="k-h3">Saving</h3><p class="project__text">Node, Express and MongoDB Atlas, so posters can be saved, reopened, edited and deleted.</p></li>
+            <li><h3 class="k-h3">Venue search</h3><p class="project__text">A map search that fills in the address and drops a pin, through my own server.</p></li>
+            <li><h3 class="k-h3">Live</h3><p class="project__text">Deployed through GitHub and Vercel, with the database address kept out of the code.</p></li>
+          </ol>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/poster-generator/pg-early-1.jpg"><img src="../images/archive/poster-generator/pg-early-1.jpg" alt="An early version of the editor with a plain form" loading="lazy"></a></figure>
+      </div>
+      <div class="project__grid project__grid--2">
+        <figure class="project__tile project__tile--wide"><a href="../images/archive/poster-generator/pg-early-2.jpg"><img src="../images/archive/poster-generator/pg-early-2.jpg" alt="Early layout: the form beside a framed poster" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--wide"><a href="../images/archive/poster-generator/pg-early-3.jpg"><img src="../images/archive/poster-generator/pg-early-3.jpg" alt="Early text overlay with placeholder fields" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--wide"><a href="../images/archive/poster-generator/pg-early-scene.jpg"><img src="../images/archive/poster-generator/pg-early-scene.jpg" alt="The first 3D scene of the three shapes" loading="lazy"></a></figure>
+        <figure class="project__tile project__tile--wide"><a href="../images/archive/poster-generator/pg-editor-2.jpg"><img src="../images/archive/poster-generator/pg-editor-2.jpg" alt="The restyled editor matching my portfolio" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="problems">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">Problems solved</h2>
+          <p class="project__text"><strong>Connecting the database.</strong> Atlas rejected my login because I had mixed up my account login with the database user. A new database user fixed it, and the health route confirmed the connection.</p>
+          <p class="project__text"><strong>Which server is running.</strong> Save failed with 404 and 405 errors because I had opened the page through a static preview server with no API behind it. The app has to run from its own Node server.</p>
+          <p class="project__text"><strong>A Save button that did nothing.</strong> One crash early in the script, from a browser function only allowed on secure pages, silently disabled everything after it. A fallback ID generator fixed it.</p>
+          <p class="project__text"><strong>Fitting the search and the map.</strong> The suggestion list floats over the form instead of pushing it down, and the map stays hidden until a place is picked, then appears as a small inset.</p>
+        </div>
+        <figure class="project__tile project__split-media project__split-media--portrait"><a href="../images/archive/poster-generator/pg-phone.jpg"><img src="../images/archive/poster-generator/pg-phone.jpg" alt="The phone layout with the venue map and gallery" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section" id="next">
+      <div class="project__split">   <!-- text on one side, an image on the other -->
+        <div class="project__split-text">
+          <h2 class="project__label">What comes next</h2>
+          <p class="project__text">Poster Generator is an ongoing product. Next are more scenes and meshes, then letting people drop in their own mesh so posters are even more customizable, along with accounts so organizers can keep their posters across devices.</p>
+          <p class="project__text">I have long been a 3D generative creator, and a repeatable system beats one-time art. Bringing a system design angle to art and music, fields that rarely have one, automates the repetitive parts so there is more time to be creative, and gives people without a budget a poster that still looks designed.</p>
+        </div>
+        <figure class="project__tile project__split-media"><a href="../images/archive/poster-generator/pg-editor-venue.jpg"><img src="../images/archive/poster-generator/pg-editor-venue.jpg" alt="The current editor: venue search, map pin and a finished poster" loading="lazy"></a></figure>
+      </div>
+    </section>
+
+    <section class="project__section k-sources" id="sources">
+      <h3 class="k-h3">Sources</h3>
+      <ul class="k-sources__list">
+        <li>three.js. JavaScript 3D library.</li>
+        <li>Express. Node.js web framework.</li>
+        <li>Mongoose. MongoDB object modelling for Node.js.</li>
+        <li>MongoDB Atlas. Cloud database documentation.</li>
+        <li>Vercel. Deployment documentation.</li>
+        <li>Komoot. Photon geocoder.</li>
+        <li>Leaflet. JavaScript maps library.</li>
+        <li>OpenStreetMap Foundation. Tile and Nominatim usage policies.</li>
+        <li>Canva and Adobe Express. Design tools.</li>
+        <li>Nielsen Norman Group. 10 Usability Heuristics for User Interface Design.</li>
+        <li>Norman, D. A. The Design of Everyday Things, 2013.</li>
+        <li>Hick, W. E. On the rate of gain of information, 1952.</li>
+        <li>Fielding, R. T. Architectural Styles and the Design of Network-based Software Architectures, 2000.</li>
+        <li>Anthropic. Claude, used as a coding partner.</li>
+      </ul>
+    </section>
+
+    <!-- Next project button: loops through the archive projects in the same order as the list on the home page -->
+    <div class="next-project-wrap">
+      <a class="button--inline next-project" href="hidden-meanings.html">Next project <span aria-hidden="true">→</span></a>
+    </div>
+  </main>
+
+  <footer class="footer" id="contact" data-shell-bend>
+    <div class="container">
+      <div class="footer__content-wrapper">
+        <h2 class="footer__title">Get in Touch</h2>
+        <div class="footer__links">
+          <a href="mailto:justin95luke@gmail.com" class="button--inline">Email Me</a>
+          <a href="../index.html#work" class="button--inline">View My Work</a>
+        </div>
+        <nav class="socials-footer" aria-label="Social links">
+          <a href="https://x.com/justinnnluke" target="_blank" rel="noopener" class="socials-footer__link">
+            <svg aria-label="X" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+          </a>
+          <a href="https://instagram.com/justinnn.luke" target="_blank" rel="noopener" class="socials-footer__link">
+            <svg class="icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/justinlukedesign/" alt="LinkedIn" target="_blank" rel="noopener" class="socials-footer__link"
+            aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853
+                 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 
+                 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 
+                 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 
+                 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 
+                 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 
+                 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774
+                  23.2 0 22.222 0h.003z" />
+            </svg>
+          </a>
+        </nav>
+        <p2 class="footer__copyright">© Justin Luke · 2026</p2>
+      </div>
+    </div>
+  </footer>
+
+
+<script>
+  const nav = document.querySelector('.nav');
+  const SCROLL_THRESHOLD = 10;   // px scrolled before the menu goes solid
+  function updateNav() {
+    nav.classList.toggle('is-scrolled', window.scrollY > SCROLL_THRESHOLD);
+  }
+  window.addEventListener('scroll', updateNav, { passive: true });
+  updateNav();
+</script>
+
+</body>
+</html>

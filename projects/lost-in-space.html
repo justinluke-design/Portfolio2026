@@ -33,7 +33,7 @@
 <body class="project-page">
 
   <nav class="nav">
-    <a class="nav__brand" href="../index.html#home" aria-label="Justin Luke, home"><span>Justin</span><span>Luke</span></a>
+    <a class="nav__brand" href="../index.html#home" aria-label="Justin Luke, home"><span>Justin</span> <span>Luke</span></a>
     <a class="nav__link" href="../index.html#work">Work</a>
     <a class="nav__link" href="../index.html#about">About</a>
     <a class="nav__link" href="../playground.html">Playground</a>
@@ -42,8 +42,8 @@
 
   <main class="project" data-shell-bend>
 
-    <div class="project__hero">
-      <img src="../images/archive/lost-in-space/lis-hero.jpg" alt="Lost in Space: a green holographic Earth with a satellite's orbit highlighted in yellow">
+    <div class="project__hero" style="aspect-ratio: 1918 / 966; width: calc(var(--project-hero-width) * 1918 / 966 / (var(--project-hero-ratio)));">   <!-- this page only: the box takes the video's shape at the same height, so the whole frame shows -->
+      <video src="../images/archive/lost-in-space/LostInSpace.mp4" poster="../images/archive/lost-in-space/LostInSpace.jpg" autoplay muted loop playsinline aria-label="Lost in Space: the 3D satellite tracker in use"></video>
     </div>
 
     <section class="project__intro" id="overview" data-shell-flat>   <!-- title, about text + info card stay flat (shell.js) -->
@@ -198,7 +198,7 @@
 
     <!-- Next project button: loops through the archive projects in the same order as the list on the home page -->
     <div class="next-project-wrap">
-      <a class="button--inline next-project" href="event-marketing.html">Next project <span aria-hidden="true">→</span></a>
+      <a class="button--inline next-project" href="signal-drift.html">Next project <span aria-hidden="true">→</span></a>
     </div>
   </main>
 

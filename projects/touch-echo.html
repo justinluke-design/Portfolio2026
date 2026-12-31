@@ -34,7 +34,7 @@
 <body class="project-page">
 
   <nav class="nav">
-    <a class="nav__brand" href="../index.html#home" aria-label="Justin Luke, home"><span>Justin</span><span>Luke</span></a>
+    <a class="nav__brand" href="../index.html#home" aria-label="Justin Luke, home"><span>Justin</span> <span>Luke</span></a>
     <a class="nav__link" href="../index.html#work">Work</a>
     <a class="nav__link" href="../index.html#about">About</a>
     <a class="nav__link" href="../playground.html">Playground</a>
@@ -43,8 +43,8 @@
 
   <main class="project" data-shell-bend>
 
-    <div class="project__hero">
-      <img src="../images/touch-echo/TouchEcho.png" alt="Touch Echo interface">
+    <div class="project__hero" style="aspect-ratio: 16 / 9; width: calc(var(--project-hero-width) * 16 / 9 / (var(--project-hero-ratio)));">   <!-- Touch Echo only: the box takes the video's 16:9 shape at the same height, so the whole frame shows -->
+      <video src="../images/touch-echo/TouchEcho.mp4" poster="../images/touch-echo/TouchEcho.png" autoplay muted loop playsinline aria-label="Touch Echo interface"></video>
     </div>
 
     <section class="project__intro" id="overview" data-shell-flat>   <!-- title, about text + info card stay flat (shell.js) -->
@@ -95,7 +95,7 @@
 
     <!-- ===== Added from the Touch Echo project document. Design statement, Process, Research, Build ===== -->
     <section class="k-sec k-split" id="statement">
-      <div class="k-media"><figure class="project__tile k-img"><a href="../images/touch-echo/te-01-final-ui.jpg"><img src="../images/touch-echo/te-01-final-ui.jpg" alt="Final Touch Echo interface: a green HUD with a particle visual, parameter readings and instructions" loading="lazy"></a></figure></div>
+      <div class="k-media"><figure class="project__tile k-img"><video src="../images/touch-echo/TouchEcho.mp4" poster="../images/touch-echo/te-01-final-ui.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Final Touch Echo interface: a green HUD with a particle visual, parameter readings and instructions"></video></figure></div>
       <div class="k-copy">
         <h2 class="k-h2">Design statement</h2>
         <p class="project__text">Touch Echo uses TouchDesigner to bridge physical and digital data. Hand gestures become usable metrics that control and shape audio.</p>
@@ -234,7 +234,7 @@
 
     <!-- Next project button: order is Touch Echo, Signal Drift, Pucker Up, Dayforce, then back to Touch Echo -->
     <div class="next-project-wrap">
-      <a class="button--inline next-project" href="signal-drift.html">Next project <span aria-hidden="true">→</span></a>
+      <a class="button--inline next-project" href="lost-in-space.html">Next project <span aria-hidden="true">→</span></a>
     </div>
   </main>
 

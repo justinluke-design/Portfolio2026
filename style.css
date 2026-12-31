@@ -313,7 +313,9 @@
   --proj-title-leading: 0.85;      /* title line height */
 
   /* Archive list on the home page (older projects) */
-  --arch-title-size: clamp(1.1rem, 2.2vw, 2.4rem);   /* project name size */
+  --arch-title-size: clamp(0.85rem, 1.4vw, 1.55rem);  /* project name size */
+  --arch-title-condense: 1.0;      /* squeezes the project names sideways (1 = normal width, lower = narrower) */
+  --arch-title-tracking: 0.00em;   /* letter spacing of the project names (more negative = tighter) */
   --arch-meta-size: 0.72rem;       /* client / type / year size */
   --arch-row-pad: 1.1rem;          /* space above and below each row */
   --arch-line: rgba(224, 255, 240, 0.16);            /* line between rows */
@@ -325,6 +327,7 @@
   /* Archive project pages */
   --archive-title-size: min(9em, 8vw);               /* page title size (long names like RECONSTRUCTED still fit) */
   --archive-video-cols: 2;          /* columns in the Event Marketing flyer grid (1 on phones) */
+  --archive-video-width: 70%;       /* how wide the Event Marketing flyer grid is (100% = full width); centred */
 }
 
 .hud {
@@ -1265,6 +1268,13 @@ hr {
 @media (max-width: 700px) {
   .project__split { grid-template-columns: 1fr; }
 }
+/* tall (phone-shaped) side images and videos: narrower so they don't tower over the text. Width: --split-portrait-width */
+.project__split-media--portrait { width: 100%; max-width: var(--split-portrait-width, 22rem); justify-self: center; }
+.project .project__split .project__split-media--portrait video { aspect-ratio: 9 / 16; object-fit: cover; }
+.project__grid--4 { grid-template-columns: repeat(4, 1fr); }      /* four across (two on phones) */
+@media (min-width: 701px) { .project__split-text .k-steps { grid-template-columns: repeat(2, 1fr); } }   /* steps beside an image: two by two */
+.project .project__tile--portrait img { aspect-ratio: 9 / 16; }  /* phone screenshots */
+@media (max-width: 700px) { .project__grid--4 { grid-template-columns: repeat(2, 1fr); } }
 
 .project__tile { margin: 0; overflow: hidden; border-radius: var(--project-radius); }
 
@@ -2238,6 +2248,14 @@ body:has(.card:hover)::after { opacity: 1; }
 .project .project__tile--16x9 img {
   aspect-ratio: 16 / 9;
 }
+.project .project__tile video {             /* a video in a gallery tile (Signal Drift) */
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.project .project__tile--16x9 video { aspect-ratio: 16 / 9; }
+.project .project__tile.k-img video { aspect-ratio: 3 / 4; object-fit: var(--image-fit, cover); }   /* a video in a Touch Echo tile, cropped like the images */
 
 .project__grid--3 {
   grid-template-columns: repeat(3, 1fr);
@@ -2706,6 +2724,7 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
   line-height: var(--proj-title-leading);
   text-transform: uppercase;
   color: var(--text-subtitle);
+  white-space: nowrap;   /* one line, so every card is the same height: long titles shrink to fit instead (main.js) */
 }
 .proj__meta {
   display: grid;
@@ -3075,6 +3094,9 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
   line-height: 1;
   text-transform: uppercase;
   color: var(--text-subtitle);
+  letter-spacing: var(--arch-title-tracking);
+  transform: scaleX(var(--arch-title-condense));   /* Microgramma has no condensed cut, so the name is squeezed instead */
+  transform-origin: left center;
 }
 .arch__link { color: var(--text-subtitle); padding-bottom: 2px; border-bottom: 1px solid transparent; transition: color 0.3s ease, border-color 0.3s ease; }
 .arch:hover .arch__link { color: var(--accent); border-bottom-color: currentColor; }
@@ -3105,7 +3127,10 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
   columns: var(--archive-video-cols);
   column-gap: var(--grid-gap);
   margin-top: 2rem;
+  width: var(--archive-video-width);
+  margin-inline: auto;
 }
+@media (max-width: 700px) { .archive-videos { width: 100%; } }   /* full width on phones */
 .archive-video {
   margin: 0 0 var(--grid-gap);
   break-inside: avoid;
