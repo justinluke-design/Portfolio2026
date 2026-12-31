@@ -820,9 +820,9 @@ const focusBlurPass = new ShaderPass({
       vec2 off = vec2(1.0 / aspect, 1.0) * maxBlur * k * (1.0 + abs(scrollV));
       vec4 sum = texture2D(tDiffuse, uv);
       float w = 1.0;
-      for (int i = 0; i < 24; i++) {
+      for (int i = 0; i < 12; i++) {   // edge-blur samples (was 24): fewer = lighter
         float a = float(i) * 2.39996;
-        float r = sqrt((float(i) + 0.5) / 24.0);
+        float r = sqrt((float(i) + 0.5) / 12.0);
         sum += texture2D(tDiffuse, uv + vec2(cos(a), sin(a)) * r * off);
         w += 1.0;
       }
@@ -902,8 +902,7 @@ renderer.setAnimationLoop(() => {
     }
   }
 
-  // Scroll speed for the 3D edge warp. warp.js (loaded on every page) measures it
-  // and also warps the images and text; this line just passes the number to the shader.
+  // Scroll speed for the 3D edge warp. It was measured by warp.js, which has been removed, so this stays 0.
   focusBlurPass.uniforms.scrollV.value = window.scrollWarp ? window.scrollWarp.v : 0;
 
 

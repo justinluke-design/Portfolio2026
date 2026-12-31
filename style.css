@@ -65,16 +65,6 @@
   --star-blur-strength: 0.45;
   --star-count: 5000;                            /* how many stars to draw */
   --star-drift-speed: 0.9;                        /* how fast the stars drift */
-  /* Fluid background (fluid.js reads these; refresh the page after changing) */
-  --fluid-opacity: 0.01;          /* overall strength (0 = invisible, 1 = full) */
-  --fluid-tint: 0.88 1 0.94;      /* highlight colour as r g b, each 0 to 1 */
-  --fluid-swirl: 1;               /* how strongly the shapes fold into each other */
-  --fluid-scroll-stretch: 2.2;    /* how much scrolling stretches the liquid */
-  --fluid-cursor-pull: 0.9;       /* how much the cursor drags the liquid */
-  --fluid-drift: 0.03;            /* speed of the slow idle movement */
-  --fluid-resolution: 0.5;        /* render size vs screen (lower = softer and faster) */
-  --fluid-blend: hard-light;      /* how it mixes with the page: screen, soft-light, overlay, hard-light, plus-lighter */
-  --fluid-layer: 2;               /* 2 = over the page, under the nav + HUD; -1 = behind the page */
   /* Edge focus on the 3D hero (main.js reads these; refresh after changing) */
   --focus-max-blur: 0.01;         /* blur at the very corners, as a share of screen height */
   --focus-inner: 0.3;             /* 0 = centre, 1 = corner: everything inside this stays sharp */
@@ -202,22 +192,6 @@
   --line-opacity: 0.25;
   --line-neighbours: 5;      /* links per dot: fewer = cleaner */
   --line-reach: 2;         /* longest link allowed (multiple of the average dot spacing) */
-  /* ---------- SCROLL WARP (every page) ---------- */
-  --warp-tilt: 3deg;        /* images: how far the top/bottom edges tilt while scrolling */
-  --warp-stretch: 0.04;      /* images: how much they stretch */
-  --warp-text-shift: 3px;   /* text: how far it slides while scrolling */
-  --warp-text-stretch: 0.01; /* text: how much it stretches */
-  --warp-perspective: 1000px; /* lower = more dramatic 3D tilt */
-  --warp-lens: 0.05;         /* page-wide lens: permanent edge bend at rest (0 = flat until you scroll) */
-  --warp-gain: 0.05;          /* extra bend while scrolling */
-  --warp-pull: 0.1;          /* how much elements near the edges shrink */
-  --warp-shift: 1px;        /* how far elements near the edges are pulled toward the centre */
-  /* this is the scroll effect stuff */
-  --warp-liquid-shift: 2px;     /* how far elements slide sideways in the waves */
-  --warp-liquid-stretch: 0.01;   /* how much they stretch / squash (jelly) */
-  --warp-liquid-rot: 0.1deg;     /* slight wobble */
-  --warp-bg: 0.001;         /* how much the background noise swells while scrolling (0 = off) */
-  --warp-bg-tilt: 0deg;   /* how far it tilts at full scroll speed */
   --shape-color: #d4fff9;
   --shape-rim: #3bf48ed7;        /* edge glow */
   --glass-roughness: 0.4;      /* 0 = crystal clear, higher = frosted */
@@ -1207,18 +1181,6 @@ hr {
 }
 
 
-/* ==========================================================
-   SCROLL WARP, whole page (driven by warp.js)
-   warp.js puts the class .warp on every text block, image, video and embed,
-   and gives each one three numbers while the page moves:
-     --edge    -1 at the top of the screen ... +1 at the bottom
-     --edge-x  -1 at the left ... +1 at the right
-     --bend    how strongly it is bent (0 in the centre, biggest at the corners)
-   Strength: the --warp-* variables at the top of this file.
-   What gets warped: the TARGETS list in warp.js.
-   Text and images use the separate `scale` / `translate` properties so they
-   don't fight the entrance animations. The HUD is never given .warp.
-   ========================================================== */
 
 
 /* ==========================================================
@@ -1880,13 +1842,6 @@ hr {
   overflow-x: clip;
 }
 
-/* the enlarged noise layer must not add a sideways scrollbar */
-.project::before,
-.footer::before {
-  scale: calc(1 + var(--warp-bg) * max(var(--scroll-v, 0), calc(var(--scroll-v, 0) * -1)));
-  transform: perspective(var(--warp-perspective)) rotateX(calc(var(--scroll-v, 0) * var(--warp-bg-tilt) * -1));
-  will-change: transform, scale;
-}
 
 /* ---------- project images: show the WHOLE image inside its 1:1 / 3:4 / 4:3 box (no cropping) ----------
    To crop to fill instead, set --image-fit: cover */
@@ -2002,23 +1957,6 @@ main, footer {
 }   /* tiles you marked "--fit" keep showing the whole image */
 
 
-.warp {
-  scale:
-    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5)) calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
-  translate:
-    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift)) calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-text-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
-  rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
-}
-
-.warp--media {
-  transform: perspective(var(--warp-perspective)) rotateX(calc(var(--scroll-v, 0) * var(--edge, 0) * var(--warp-tilt) * -1));
-  will-change: transform, scale, translate;
-  scale:
-    calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 - var(--liq-s, 0) * var(--warp-liquid-stretch) * 0.5)) calc((1 - var(--bend, 0) * var(--warp-pull)) * (1 + var(--scroll-v, 0) * var(--edge, 0) * var(--warp-stretch)) * (1 + var(--liq-s, 0) * var(--warp-liquid-stretch)));
-  translate:
-    calc(var(--edge-x, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-x, 0) * var(--warp-liquid-shift)) calc(var(--edge, 0) * var(--bend, 0) * var(--warp-shift) * -1 + var(--liq-s, 0) * var(--warp-liquid-shift) * 0.4);
-  rotate: calc(var(--liq-x, 0) * var(--warp-liquid-rot));
-}
 
 /* ==========================================================
    ROUND 8
@@ -2599,7 +2537,7 @@ html.light :is(main, footer) :is(p, li, dd, dt) { --text-opacity: 1; }
 .shell-stage--over { pointer-events: none; }               /* the home cover's own layer: only the cover itself takes clicks */
 .shell-stage--over .shell-scroll > * { pointer-events: auto; }
 .shell-flat {
-  z-index: 1;                         /* flat parts sit just above the bending page, under the fluid, nav and HUD */
+  z-index: 1;                         /* flat parts sit just above the bending page, under the nav and HUD */
   pointer-events: none;
 }
 .shell-scroll {
@@ -2632,7 +2570,7 @@ html.light :is(main, footer) :is(p, li, dd, dt) { --text-opacity: 1; }
 
 
 /* ---------- fade at the top and bottom of the screen ----------
-   Two colour gradients over the page (under the nav, HUD and fluid), added by shell.js. */
+   Two colour gradients over the page (under the nav and HUD), added by shell.js. */
 .shell-fade {
   --fade-c: var(--shell-fade-color-dark);
   position: fixed;

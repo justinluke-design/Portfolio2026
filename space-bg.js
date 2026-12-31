@@ -159,9 +159,9 @@ const focus = new ShaderPass({
       vec2 off = vec2(1.0 / aspect, 1.0) * maxBlur * k * (1.0 + abs(scrollV));
       vec4 sum = texture2D(tDiffuse, uv);
       float w = 1.0;
-      for (int i = 0; i < 24; i++) {
+      for (int i = 0; i < 12; i++) {   // edge-blur samples (was 24): fewer = lighter
         float a = float(i) * 2.39996;
-        float r = sqrt((float(i) + 0.5) / 24.0);
+        float r = sqrt((float(i) + 0.5) / 12.0);
         sum += texture2D(tDiffuse, uv + vec2(cos(a), sin(a)) * r * off);
         w += 1.0;
       }
@@ -210,7 +210,7 @@ renderer.setAnimationLoop(() => {
   camera.position.addScaledVector(right, look.x * S.parallax).addScaledVector(up, look.y * S.parallax);
   camera.lookAt(target);
 
-  focus.uniforms.scrollV.value = window.scrollWarp ? window.scrollWarp.v : 0;   // warp.js measures scroll speed (project pages)
+  focus.uniforms.scrollV.value = window.scrollWarp ? window.scrollWarp.v : 0;   // was set by warp.js (removed), so this stays 0: no scroll stretch
 
   if (!reducedMotion) {
     stars.rotation.y = t * 0.01;
