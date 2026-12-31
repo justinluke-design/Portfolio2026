@@ -43,9 +43,9 @@
     else document.startViewTransition(() => setLight(on));
   });
   nav.insertBefore(sw, btn);
-  // keep the switch just to the right of the name, whatever its width
+  // the links start just right of the name, whatever its width (the switch sits on the right: .theme-toggle in style.css)
   if (brand) {
-    const place = () => { sw.style.left = (brand.offsetLeft + brand.offsetWidth + 16) + 'px'; };
+    const place = () => { nav.style.setProperty('--nav-brand-right', (brand.offsetLeft + brand.offsetWidth) + 'px'); };
     new ResizeObserver(place).observe(brand);
     window.addEventListener('resize', place);
     place();

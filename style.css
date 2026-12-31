@@ -592,11 +592,11 @@ h2  {
   /* clears the HUD corner mark */
   top: 50%;
   transform: translateY(-50%);
-  font-family: 'Michroma', sans-serif;
+  font-family: 'Microgramma', sans-serif;
   font-size: 1.2rem;
   line-height: 0.95;
   letter-spacing: 0.03em;
-  text-transform: none;
+  text-transform: uppercase;   /* JUSTIN LUKE */
   color: var(--nav-text);
   text-shadow: 0 0 4px rgba(8, 8, 8, 0.4);
   transition: color 0.4s ease;
@@ -620,6 +620,9 @@ h2  {
   justify-content: center;
   align-items: center;
   height: 70px;
+  --nav-links-gap: 1.5rem;
+  --nav-link-weight: 400;      /* weight of the nav links (IBM Plex Mono has 100 to 700) */     /* desktop: space between the name and the first link */
+  --nav-switch-gap: 0.75rem;   /* phones: space between the dark mode switch and the menu button */
   background-color: rgb(from var(--pla) r g b / 0.0);   /* always on: no scroll transition */
  /* backdrop-filter: blur(10px); */
 }
@@ -627,7 +630,7 @@ h2  {
 
 .nav__link {
   font-size: 0.8rem;
-  font-weight: 900;
+  font-weight: var(--nav-link-weight);
   font-family: var(--font-ibm);
   letter-spacing: 0.05em;
   padding: 0.3rem 0.3rem;
@@ -788,10 +791,17 @@ body {
   pointer-events: none;
 }
 
-.hero__tagline .tag-1 { color: rgba(224, 255, 240, 0.9); }
-.hero__tagline .tag-2 { color: rgba(108, 183, 143, 0.9); }
-.hero__tagline .tag-3 { color: rgba(224, 255, 240, 0.9); }
+.hero__tagline .tag-1 {
+  color: rgba(224, 255, 240, 0.9);
+}
 
+.hero__tagline .tag-2 {
+  color: rgba(108, 183, 143, 0.9);
+}
+
+.hero__tagline .tag-3 {
+  color: rgba(224, 255, 240, 0.9);
+}
 
 @media (min-width: 1024px) {
   .hero__tagline {
@@ -1168,6 +1178,7 @@ hr {
   transform: none;
   clip-path: inset(0 0 0 0);
 }
+.js [data-rv="words"].is-in { clip-path: none; }   /* word-by-word text: no clipping at its edges, so the last line's descenders (g, y, p) show */
 
 /* word-by-word text */
 .rv-word {
@@ -1644,6 +1655,7 @@ hr {
   margin: 0;
   font-family: var(--font-ibm);
   font-size: var(--about-body-size);
+  text-transform: uppercase;
   font-weight: 300;
   line-height: 1.65;
   color: var(--text);
@@ -1698,6 +1710,7 @@ hr {
 
 .project .project__hero {
   width: var(--project-hero-width);
+  max-width: 100%;   /* a header widened to fit its video never runs past the page edge on phones */
   margin: var(--project-hero-top) auto 0;
   border: 0;
   border-radius: 0;
@@ -1925,15 +1938,20 @@ main, footer {
 }                                       /* how far from the left the headline + columns start */
 .about__headline {
   margin: 0 0 clamp(3rem, 9vw, 9rem);
-  font-family: var(--hero-font);
+  font-family: 'Michroma', sans-serif;
   font-size: var(--about-headline-size);
-  font-weight: 700;
-  line-height: 1;
+  font-weight: 100;
+  line-height: 1.0;
   letter-spacing: 0em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--text-subtitle);
   margin-left: var(--about-offset);
   max-width: min(var(--about-headline-width), calc(100% - var(--about-offset)));
+  --about-headline-descender: 0.3em;   /* room below each word for g, y, p; raise if they still get cut off */
+}
+.about__headline .rv-word {            /* each word slides up inside a mask (reveal.js): give the mask room for descenders */
+  padding-bottom: var(--about-headline-descender);
+  margin-bottom: calc(var(--about-headline-descender) * -1);
 }
 .about__cols {
   display: grid;
@@ -2327,7 +2345,8 @@ body:has(.card:hover)::after { opacity: 1; }
 
 @media (min-width: 701px) {
   .nav {
-    justify-content: flex-end;
+    justify-content: flex-start;   /* links on the left, right after the name (menu.js measures the name: --nav-brand-right) */
+    padding-left: calc(var(--nav-brand-right, 10rem) + var(--nav-links-gap));
     padding-right: calc(var(--hud-inset-x) + 1rem);
   }
 
@@ -2377,7 +2396,8 @@ body:has(.card:hover)::after { opacity: 1; }
 html.light :is(img, video, iframe):not(.hud *) { filter: invert(1) !important; }   /* flips photos back */
 
 .theme-toggle {
-  position: absolute;                 /* left position is set in menu.js, beside the name */
+  position: absolute;                 /* on the right side of the nav */
+  right: calc(var(--hud-inset-x) + 1rem);
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -2412,6 +2432,7 @@ html.light :is(img, video, iframe):not(.hud *) { filter: invert(1) !important; }
 }
 .theme-toggle[data-on="true"] .theme-toggle__track::before { transform: translateX(20px); }
 .theme-toggle::after { content: ''; position: absolute; inset: -11px -4px; }   /* bigger tap area on phones */
+@media (min-width: 701px) and (max-width: 800px) { .theme-toggle__label { display: none; } }   /* narrow screens: switch only, so it never meets the links */
 
 /* ---------- light mode: darker text (values are brighter here because the page is inverted) ---------- */
 html.light {
@@ -2690,6 +2711,7 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
   gap: var(--proj-grid-gap);
 }
 .proj {
+  min-width: 0;   /* never wider than its column: a long title shrinks to fit instead of pushing the card off the screen */
   --shell-glass-blur: var(--proj-panel-blur);   /* with the shell warp on, shell.js draws this blur (backdrop-filter can't see through the bend) */
   box-sizing: border-box;
   display: flex;
@@ -2732,10 +2754,25 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
   margin: 0 0 1.4rem;
   font-family: var(--font-ibm);
   font-size: 0.66rem;
+  text-transform: uppercase;
 }
-.proj__meta > div { display: grid; grid-template-columns: 4.5em 1fr; gap: 1em; }
-.proj__meta dt { margin: 0; text-transform: uppercase; color: var(--text-muted); }
-.proj__meta dd { margin: 0; color: var(--text); }
+.proj__meta>div {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  gap: 1em;
+}
+
+.proj__meta dt {
+  margin: 0;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.proj__meta dd {
+  margin: 0;
+  color: var(--text);
+}
+
 .proj__link {
   align-self: flex-start;
   padding-bottom: 2px;
@@ -2855,6 +2892,7 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
     justify-content: flex-end;
     padding-right: calc(var(--hud-inset-x) + 0.4rem);
   }
+  .theme-toggle { right: calc(var(--hud-inset-x) + 0.4rem + 44px + var(--nav-switch-gap)); }   /* phones: just left of the menu button */
 
   
 
@@ -3051,7 +3089,7 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
 
   .projs { grid-template-columns: 1fr; }
   .proj { gap: 1.1rem; padding: 1rem; }
-  .proj__title { font-size: 9vw; }
+  .proj__title { font-size: 9vw; white-space: normal; }   /* phones: titles wrap onto more lines first; only a word too long for the card shrinks (main.js) */
 }
 
 /* glass panels inside the shell warp: shell.js blurs the hero behind them instead (see data-shell-glass in shell.js) */
