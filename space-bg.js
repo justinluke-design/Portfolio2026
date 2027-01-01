@@ -15,6 +15,7 @@ const cssNum = (name, fallback) => {
   const v = parseFloat(css.getPropertyValue(name));
   return Number.isNaN(v) ? fallback : v;
 };
+const cssStr = (name, fallback) => css.getPropertyValue(name).trim() || fallback;   // colours: --space-bg-... in style.css
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const S = {
@@ -49,11 +50,11 @@ const target = new THREE.Vector3();
 
 // ---------- nebula (same as the home page) ----------
 const SPACE = {
-  baseCenter: '#060407', baseEdge: '#070707', baseRadius: 0.75, starSize: 2, starColor: '#E0FFF0', radius: 10,
+  baseCenter: cssStr('--space-bg-center', '#060407'), baseEdge: cssStr('--space-bg-edge', '#070707'), baseRadius: 0.75, starSize: 2, starColor: cssStr('--space-bg-star-color', '#E0FFF0'), radius: 10,
   clouds: [
-    { x: 0.25, y: 0.35, r: 0.45, color: 'rgba(15, 29, 24, 0.55)' },
-    { x: 0.75, y: 0.65, r: 0.40, color: 'rgba(12, 27, 25, 0.28)' },
-    { x: 0.55, y: 0.20, r: 0.30, color: 'rgba(10, 26, 23, 0.14)' },
+    { x: 0.25, y: 0.35, r: 0.45, color: cssStr('--space-bg-cloud-1', 'rgba(15, 29, 24, 0.55)') },
+    { x: 0.75, y: 0.65, r: 0.40, color: cssStr('--space-bg-cloud-2', 'rgba(12, 27, 25, 0.28)') },
+    { x: 0.55, y: 0.20, r: 0.30, color: cssStr('--space-bg-cloud-3', 'rgba(10, 26, 23, 0.14)') },
   ],
 };
 function makeNebula() {
@@ -100,18 +101,33 @@ for (let i = 0; i < N; i++) {
   const vl = Math.hypot(vx, vy, vz) || 1, sp = S.starDrift * (0.4 + Math.random() * 0.6);
   vel[k] = vx / vl * sp; vel[k + 1] = vy / vl * sp; vel[k + 2] = vz / vl * sp;
 }
+// drift on the graphics card: each star's direction (unit vector) and rate (speed / radius), uploaded once
+const driftDir = new Float32Array(N * 3), driftRate = new Float32Array(N);
+for (let i = 0; i < N; i++) {
+  const k = i * 3, sp = Math.hypot(vel[k], vel[k + 1], vel[k + 2]) || 1;
+  driftDir[k] = vel[k] / sp; driftDir[k + 1] = vel[k + 1] / sp; driftDir[k + 2] = vel[k + 2] / sp;
+  driftRate[i] = sp / (rad[i] || 1);
+}
+const starTime = { value: 0 };   // seconds of drift so far (stays 0 with reduced motion, so the stars stay still)
 const geo = new THREE.BufferGeometry();
 geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 geo.setAttribute('aStarSize', new THREE.BufferAttribute(size, 1));
 geo.setAttribute('aStarBlur', new THREE.BufferAttribute(blur, 1));
+geo.setAttribute('aDriftDir', new THREE.BufferAttribute(driftDir, 3));
+geo.setAttribute('aDriftRate', new THREE.BufferAttribute(driftRate, 1));
 const mat = new THREE.PointsMaterial({
   color: SPACE.starColor, size: SPACE.starSize, sizeAttenuation: false, vertexColors: true,
   transparent: true, opacity: S.starOpacity, depthWrite: false,
 });
 mat.onBeforeCompile = (shader) => {
   shader.vertexShader = shader.vertexShader
-    .replace('void main() {', 'attribute float aStarSize;\nattribute float aStarBlur;\nvarying float vStarBlur;\nvoid main() {')
+    .replace('void main() {', 'attribute vec3 aDriftDir;\nattribute float aDriftRate;\nuniform float uStarTime;\nattribute float aStarSize;\nattribute float aStarBlur;\nvarying float vStarBlur;\nvoid main() {')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+  // drift, worked out on the graphics card: the star slides along its sphere toward aDriftDir and eases to a stop,
+  // exactly the path the old per-frame CPU loop produced (angle from the target = 2*atan(e^(-rate*t)))
+  float driftAngle = 2.0 * atan(exp(-aDriftRate * uStarTime));
+  transformed = position * sin(driftAngle) + aDriftDir * length(position) * cos(driftAngle);`)
     .replace('gl_PointSize = size;', 'gl_PointSize = aStarSize;\n  vStarBlur = aStarBlur;');
   shader.fragmentShader = shader.fragmentShader
     .replace('void main() {', 'uniform float uStarBlurStrength;\nvarying float vStarBlur;\nvoid main() {')
@@ -119,6 +135,7 @@ mat.onBeforeCompile = (shader) => {
   float starDistance = length(gl_PointCoord - vec2(0.5));
   diffuseColor.a *= 1.0 - smoothstep(0.5 - vStarBlur * uStarBlurStrength, 0.5, starDistance);`);
   shader.uniforms.uStarBlurStrength = { value: S.starBlurStrength };
+  shader.uniforms.uStarTime = starTime;
 };
 const stars = new THREE.Points(geo, mat);
 scene.add(stars);
@@ -214,14 +231,7 @@ renderer.setAnimationLoop(() => {
 
   if (!reducedMotion) {
     stars.rotation.y = t * 0.01;
-    const arr = geo.attributes.position.array;
-    for (let i = 0; i < N; i++) {
-      const k = i * 3;
-      arr[k] += vel[k] * dt; arr[k + 1] += vel[k + 1] * dt; arr[k + 2] += vel[k + 2] * dt;
-      const s = rad[i] / (Math.hypot(arr[k], arr[k + 1], arr[k + 2]) || 1);
-      arr[k] *= s; arr[k + 1] *= s; arr[k + 2] *= s;
-    }
-    geo.attributes.position.needsUpdate = true;
+    starTime.value += dt;   // star drift: the graphics card moves them (see the star material)
   }
   composer.render();
 });

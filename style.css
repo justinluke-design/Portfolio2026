@@ -63,7 +63,7 @@
   --star-blur-min: 0.1;
   --star-blur-max: 1.5;
   --star-blur-strength: 0.25;
-  --star-count: 1500;                            /* how many stars to draw */
+  --star-count: 3500;                            /* how many stars to draw */
   --star-drift-speed: 0.9;                        /* how fast the stars drift */
   /* Edge focus on the 3D hero (main.js reads these; refresh after changing) */
   --focus-max-blur: 0.01;         /* blur at the very corners, as a share of screen height */
@@ -216,15 +216,17 @@
   --stroke-color: rgba(224, 255, 240, 0.85);
   --noise-blend-bg: hard-light;   /* noise on footer + project pages. Try: screen, overlay, soft-light */
   --noise-opacity-bg: 0.95;
-  --cursor-size: 20.4px;          /* diameter at rest */
-  --cursor-color: #E0FFF0;
-  --cursor-glow: rgba(224, 255, 240, 0.55);   /* glow colour; use rgba(...,0) for none */
+  --cursor-size: 27px;          /* diameter at rest */
+  --cursor-color: rgba(224, 255, 240, 0.5);
+  --cursor-glow: rgba(224, 255, 240, 0.25);   /* glow colour; use rgba(...,0) for none */
   --cursor-width: 1px;
-  --cursor-hover-scale: 1.48;      /* size over links / cards, as a multiple of --cursor-size (1 = no growth) */
-  --cursor-down-scale: 0.7;       /* size while the mouse button is held */
-  --cursor-glow-blur: 8px;        /* outer glow spread; 0 = no outer glow */
-  --cursor-glow-inner: 6px;       /* inner glow spread; 0 = none */
+  --cursor-hover-scale: 1.18;      /* size over links / cards, as a multiple of --cursor-size (1 = no growth) */
+  --cursor-down-scale: 0.8;       /* size while the mouse button is held */
+  --cursor-glow-blur: 0px;        /* outer glow spread; 0 = no outer glow */
+  --cursor-glow-inner: 0px;       /* inner glow spread; 0 = none */
   --cursor-soft: 0.4px;           /* edge softness (blur); 0 = crisp line */
+  --cursor-inner-size: 0.5;      /* crosshair: inner ring, as a share of the outer ring (0 = no inner ring) */
+  --cursor-cross-length: 1.65;     /* crosshair: line length, as a multiple of the outer ring (1 = ends at the ring, 0 = no lines) */
   --body-opacity: 0.9;
   --heading-opacity: 0.8;
   --home-inset-x: max(4.5rem, 5vw);
@@ -234,6 +236,13 @@
   --pg-fade: clamp(80px, 20vh, 220px);   /* how tall the fade is at the top and bottom of the screen */
   --space-bg-parallax: 0.35;        /* space background on the other pages (space-bg.js): how far it drifts with the mouse (0 = still).
                                        Particles, glow and edge blur share the home page's --star-..., --camera-... and --focus-... values */
+  /* space background colours (space-bg.js, every page except home; refresh after changing) */
+  --space-bg-star-color: #E0FFF0;              /* the stars */
+  --space-bg-center: #040706;                  /* background colour in the middle of the screen */
+  --space-bg-edge: #070707;                    /* ...fading to this at the edges */
+  --space-bg-cloud-1: rgba(55, 185, 142, 0.11);  /* nebula glow, upper left (the last number is its strength) */
+  --space-bg-cloud-2: rgba(47, 168, 152, 0.09);  /* nebula glow, lower right */
+  --space-bg-cloud-3: rgba(43, 175, 175, 0.08);  /* nebula glow, top middle */
   --pg-title-opacity: 0.7;          /* big PLAYGROUND title at the top of the page */
   --pg-title-opacity-scrolled: 0.2; /* ...and once you've scrolled */
   --pg-title-fade-screens: 0.5;     /* how far you scroll for that change, in screen heights */
@@ -1530,6 +1539,27 @@ hr {
   box-shadow: 0 0 var(--cursor-glow-blur) var(--cursor-glow), inset 0 0 var(--cursor-glow-inner) var(--cursor-glow);
   filter: blur(var(--cursor-soft));
 }
+/* crosshair: the inner ring and the two lines are drawn by CSS on the same element, so they cost nothing extra to move */
+.cursor::before {                 /* inner ring */
+  content: '';
+  position: absolute;
+  inset: calc((1 - var(--cursor-inner-size)) * 50%);
+  border: var(--cursor-width) solid var(--cursor-color);
+  border-radius: 50%;
+  box-shadow: 0 0 var(--cursor-glow-inner) var(--cursor-glow);
+}
+.cursor::after {                  /* the cross: one vertical and one horizontal line through the centre */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--cursor-cross-length) * 100%);
+  height: calc(var(--cursor-cross-length) * 100%);
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(var(--cursor-color), var(--cursor-color)) center / var(--cursor-width) 100% no-repeat,
+    linear-gradient(var(--cursor-color), var(--cursor-color)) center / 100% var(--cursor-width) no-repeat;
+}
 
 /* footer: entrance animations must not clip the buttons' hover movement / borders */
 .js [data-rv="up"].is-in,
@@ -1615,9 +1645,9 @@ hr {
   margin: 0;
   font-family: var(--font-ibm);
   font-size: var(--about-body-size);
-  text-transform: uppercase;
+  text-transform: none;
   font-weight: 300;
-  line-height: 1.65;
+  line-height: 1.45;
   color: var(--text);
 }
 

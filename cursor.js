@@ -1,5 +1,5 @@
-// cursor.js: custom cursor, a stroked circle with a transparent fill.
-// Look (size, colour, line width, hover size): the --cursor-* variables in style.css.
+// cursor.js: custom cursor, a crosshair (two rings and a cross, drawn in style.css).
+// Look (size, colour, line width, hover size, inner ring, line length): the --cursor-* variables in style.css.
 // Not shown on touch screens. Remove the <script src="...cursor.js"> line to turn it off.
 (() => {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // phones/tablets: skip
