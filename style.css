@@ -59,11 +59,11 @@
   /* Three.js star field (main.js reads these values) */
   --star-opacity: 0.7;
   --star-size-min: 1.3px;
-  --star-size-max: 3.6px;
+  --star-size-max: 2.0px;
   --star-blur-min: 0.1;
-  --star-blur-max: 5.9;
-  --star-blur-strength: 0.45;
-  --star-count: 5000;                            /* how many stars to draw */
+  --star-blur-max: 1.5;
+  --star-blur-strength: 0.25;
+  --star-count: 1500;                            /* how many stars to draw */
   --star-drift-speed: 0.9;                        /* how fast the stars drift */
   /* Edge focus on the 3D hero (main.js reads these; refresh after changing) */
   --focus-max-blur: 0.01;         /* blur at the very corners, as a share of screen height */
@@ -74,13 +74,13 @@
   --focus-scroll-stretch: 0.35;   /* how much the top and bottom stretch in the scroll direction while scrolling */
   /* SHELL WARP on the home + project pages (shell.js reads these; refresh after changing).
      playground.html has its own copy of these settings at the bottom of that page. */
-  --shell-base: 0.02;             /* resting bend: how far the corners push out, as a share of screen width (0 = flat) */
-  --shell-scroll: 0.1;           /* extra bend at full scroll speed */
-  --shell-curve: 5.7;             /* how close to the top/bottom edges the bend starts (higher = only right at the edges) */
+  --shell-base: 0.01;             /* resting bend: how far the corners push out, as a share of screen width (0 = flat) */
+  --shell-scroll: 0.07;           /* extra bend at full scroll speed */
+  --shell-curve: 7.5;             /* how close to the top/bottom edges the bend starts (higher = only right at the edges) */
   --shell-full-speed: 2200;       /* scroll speed (px per second) that counts as full strength */
-  --shell-ease: 5;                /* how fast the extra bend reacts and settles */
+  --shell-ease: 1;                /* how fast the extra bend reacts and settles */
   --shell-mobile: 0.35;           /* strength on phones (0.5 = half) */
-  --shell-hole-feather: 60;       /* px: how softly the bend fades out around the flat home tagline */
+  --shell-hole-feather: 6;       /* px: how softly the bend fades out around the flat home tagline */
   /* Home cover: the blur over the 3D hero fades in at the top instead of starting at a hard line */
   --cover-blur: 0px;              /* how much the cover blurs the hero behind it */
   --cover-fade: 40vh;             /* how tall the fade-in at the top of the cover is */
@@ -206,7 +206,7 @@
   --title-bevel: 0.02;        /* rounded edge size */
   --project-frame: 0px solid var(--text-muted);   /* border around the hero; use "none" for no frame */
   --project-radius: 4px;                          /* same as your card images */
-  --rv-duration: 0.9s;
+  --rv-duration: 0.5s;
   --rv-ease: cubic-bezier(0.2, 0.7, 0.2, 1);   /* fast start, long soft landing */
   --rv-distance: 32px;                          /* how far "up" items rise */
   --rv-word-stagger: 45ms;                      /* delay between words */
@@ -239,9 +239,9 @@
   --pg-title-fade-screens: 0.5;     /* how far you scroll for that change, in screen heights */
   --pg-peek: clamp(160px, 30vh, 340px);  /* how much of the images shows at the bottom on load (keep it bigger than --pg-fade) */
   /* Fade at the top and bottom of the screen, home + project pages (everything that scrolls; the nav and HUD stay) */
-  --shell-fade-top: 14vh;          /* how tall the fade is at the top of the screen (0 = no fade) */
-  --shell-fade-bottom: 14vh;       /* ...and at the bottom */
-  --shell-fade-edge: 0;            /* how visible things are at the very edge: 0 = fully faded, 1 = no fade */
+  --shell-fade-top: 0vh;          /* how tall the fade is at the top of the screen (0 = no fade) */
+  --shell-fade-bottom: 0vh;       /* ...and at the bottom */
+  --shell-fade-edge: 0.05;            /* how visible things are at the very edge: 0 = fully faded, 1 = no fade */
   --shell-fade-color-dark: 27, 27, 27;      /* colour things fade into in dark mode (r, g, b): your dark background */
   --shell-fade-color-light: 232, 225, 223;  /* colour things fade into in light mode (r, g, b), as you see it on screen */
   /* Camera path while scrolling the home page (main.js reads these; refresh after changing) */
@@ -613,7 +613,7 @@ h2  {
   background-color: transparent;
   color: var(--nav-text);
   text-align: center;
-  transition: all 0.6s ease;
+  transition: all 0.5s ease;
   text-shadow: 0 0 4px rgba(8, 8, 8, 0.4);
 }
 
@@ -755,12 +755,13 @@ body {
   z-index: 2;
   margin: 0;
   white-space: nowrap;      
-  font-family: "microgramma", sans-serif;
+  font-family: var(--hero-font);
   font-size: 2.5rem;              /* below 1024px, same as theirs */
-  font-weight: 600;
-  line-height: 0.85;
-  letter-spacing: 0.0em;
+  font-weight: 900;
+  line-height: 0.80;
   text-transform: uppercase;
+  letter-spacing: 0.0em;
+  text-shadow: 0 0 19px rgba(8, 8, 8, 0.4); /* x y blur colour */
   color: var(--text);
   pointer-events: none;
 }
@@ -837,7 +838,7 @@ body {
   color: var(--card-button);
   text-transform: uppercase;
   white-space: nowrap;
-  transition: color 0.7s ease, border-color 0.7s ease;   /* hover fade speed: change the 0.7s */
+  transition: color 0.5s ease, border-color 0.5s ease;   /* hover fade speed: change the 0.5s */
 }
 
 .card:hover .card__button,
@@ -1184,10 +1185,7 @@ hr {
 
 
 /* ==========================================================
-   PROJECT PAGES: labelled sections + image grids
-   (the "Array of Stars" style: small uppercase label, short text,
-   then equal-size image tiles in a grid)
-
+   PROJECT PAGES
    HOW TO EDIT
    - Gap between tiles:      --tile-gap
    - Space between sections: --tile-section-space
@@ -1294,23 +1292,23 @@ hr {
   filter: blur(6px);
   transition:
     opacity 0.35s ease var(--rv-delay, 0ms),
-    filter 0.7s ease var(--rv-delay, 0ms);
+    filter 0.5s ease var(--rv-delay, 0ms);
 }
 .js [data-rv="decode"].is-in { opacity: var(--text-opacity, 1); filter: none; }
 
 .js .nav__link[data-rv="decode"] {
   transition:
-    color 0.6s ease,
-    background-color 0.8s ease,
-    text-shadow 0.8s ease,
+    color 0.5s ease,
+    background-color 0.5s ease,
+    text-shadow 0.5s ease,
     opacity 0.35s ease var(--rv-delay, 0ms),
-    filter 0.7s ease var(--rv-delay, 0ms);
+    filter 0.5s ease var(--rv-delay, 0ms);
 }
 
 /* images: scan-wipe plus a bright, blurred "powering on" flash that settles */
 .js [data-rv="clip"] img {
   filter: brightness(1.8) saturate(0.2) blur(8px);
-  transition: filter 1.2s ease var(--rv-delay, 0ms);
+  transition: filter 0.5s ease var(--rv-delay, 0ms);
 }
 .js [data-rv="clip"].is-in img { filter: none; }
 
@@ -1319,11 +1317,11 @@ hr {
   from { opacity: 0; filter: blur(6px); }
   to   { opacity: 1; filter: none; }
 }
-.js .hud__corner   { animation: hud-in 0.9s ease 0.2s both; }
-.js .hud__ruler    { animation: hud-in 1.2s ease 0.5s both; }
-.js .hud__clock    { animation: hud-in 0.9s ease 0.9s both; }
-.js .hud__socials  { animation: hud-in 0.9s ease 1.1s both; }
-.js .hud__scroller { animation: hud-in 0.9s ease 1.3s both; }
+.js .hud__corner   { animation: hud-in 0.5s ease 0.2s both; }
+.js .hud__ruler    { animation: hud-in 0.5s ease 0.5s both; }
+.js .hud__clock    { animation: hud-in 0.5s ease 0.9s both; }
+.js .hud__socials  { animation: hud-in 0.5s ease 1.1s both; }
+.js .hud__scroller { animation: hud-in 0.5s ease 1.3s both; }
 
 
 /* ==========================================================
@@ -1793,14 +1791,15 @@ hr {
 /* ---------- footer buttons: simple colour fade only (the old "transition: all" was also animating the warp, which caused the glitching) ---------- */
 .button--inline {
   font-size: 1rem;
-  padding: 0.8rem 1.8rem;
+  padding: 0.55rem 1.2rem; /* top/bottom, left/right */
   background-color: transparent;
   color: var(--text-muted);
   border: 0.5px solid var(--text-muted);      /* thinner stroke */
-  border-radius: 10px;                       /* corner radius (999px = full pill) */
+  border-radius: 5px;                       /* corner radius (999px = full pill) */
   text-transform: uppercase;
-  font-family: 'Microgramma', sans-serif;
-  font-weight: 700;
+  font-family: Michroma, sans-serif;
+  font-weight: 1000;
+  letter-spacing: 0.05em;
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -1988,10 +1987,10 @@ main, footer {
 }
 
 .disc__title {
-  font-family: var(--hero-font);
-  font-weight: 700;
+  font-family: Michroma, sans-serif;
+  font-weight: 900;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--text-subtitle);
   opacity: var(--disc-o, 0.15);
   /* set while scrolling by reveal.js: 30% at the edges, 90% at the middle of the screen */
@@ -2109,7 +2108,7 @@ body::after {
   pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.4) 100%);   /* last number = how dark the edges get */
   opacity: 0;
-  transition: opacity 0.7s ease;
+  transition: opacity 0.5s ease;
 }
 body:has(.card:hover)::after { opacity: 1; }
 
@@ -2393,7 +2392,7 @@ html.light :is(main, footer) :is(p, li, dd, dt) { --text-opacity: 1; }
 ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) {
   mask-image: radial-gradient(circle at center, #000 calc(var(--theme-r) - 30vmax), transparent var(--theme-r));
-  animation: theme-spread 1.6s ease-in-out both;      /* change 1.6s for faster / slower */
+  animation: theme-spread 0.5s ease-in-out both;      /* change 0.5s for faster / slower */
 }
 @keyframes theme-spread { from { --theme-r: 0px; } to { --theme-r: 105vmax; } }
 
@@ -2672,7 +2671,8 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
   margin: 0 0 0.9rem;
   font-family: var(--font-ibm);
   font-size: 0.62rem;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -2715,7 +2715,7 @@ html.light .shell-fade--bottom { background: linear-gradient(to top, rgb(from rg
   align-self: flex-start;
   padding-bottom: 2px;
   border-bottom: 1px solid currentColor;
-  font-family: var(--font-ibm);
+  font-family: 'michroma', sans-serif;
   font-size: 0.66rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;

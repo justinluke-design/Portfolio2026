@@ -93,7 +93,7 @@
     const final = el.textContent;
     if (!final.trim() || el.children.length) return;
     const chars = [...final];
-    const total = 450 + chars.length * 28;              // ms; raise for a slower decode
+    const total = Math.min(500, 450 + chars.length * 28);   // ms, capped at 0.5s; raise for a slower decode
     const t0 = performance.now();
     (function frame(now) {
       const p = Math.min(1, (now - t0) / total);
